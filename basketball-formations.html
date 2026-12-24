@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>籃球聯防互動戰術室：2-1-2、2-3、3-2 與 Box-and-One</title>
 <style>
   :root {
@@ -35,6 +35,7 @@
 
   html {
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
@@ -48,10 +49,18 @@
     overflow-x: hidden;
   }
 
-  /* 頂部標題列 */
+  /* 錨點跳轉安全距離（避免被桌面版置頂導覽列遮擋） */
+  #workspaceSection,
+  #compareSection,
+  #quizSection {
+    scroll-margin-top: 84px;
+  }
+
+  /* 頂部標題列：桌面版置頂，手機版取消置頂以釋放畫面高度 */
   .app-header {
-    background: rgba(15, 23, 42, 0.88);
+    background: rgba(15, 23, 42, 0.92);
     backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
@@ -60,7 +69,7 @@
   .header-inner {
     max-width: 1440px;
     margin: 0 auto;
-    padding: 12px 18px;
+    padding: 12px max(18px, env(safe-area-inset-right)) 12px max(18px, env(safe-area-inset-left));
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -71,6 +80,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
   }
   .brand-icon {
     width: 40px;
@@ -83,12 +93,16 @@
     box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4);
     flex-shrink: 0;
   }
+  .brand-text {
+    min-width: 0;
+  }
   .brand h1 {
     margin: 0;
-    font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+    font-size: clamp(1rem, 2.2vw, 1.32rem);
     font-weight: 800;
     letter-spacing: 0.02em;
     color: #fff;
+    line-height: 1.28;
   }
   .brand p {
     margin: 2px 0 0;
@@ -107,6 +121,7 @@
     background: var(--bg-panel);
     color: var(--text-sub);
     padding: 8px 13px;
+    min-height: 38px;
     border-radius: 999px;
     font-size: 0.85rem;
     font-weight: 700;
@@ -114,7 +129,9 @@
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
+    white-space: nowrap;
   }
   .tab-btn:hover {
     border-color: var(--accent);
@@ -127,17 +144,22 @@
     color: #fff;
     box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
   }
-  .tab-btn.compare-tab.active {
+  .tab-btn.compare-tab {
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    background: rgba(217, 119, 6, 0.14);
+  }
+  .tab-btn.compare-tab:hover {
     background: linear-gradient(135deg, #d97706, #ea580c);
     border-color: #fbbf24;
-    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.4);
+    color: #fff;
   }
 
   /* 主容器 */
   .container {
     max-width: 1440px;
     margin: 0 auto;
-    padding: 18px;
+    padding: 18px max(18px, env(safe-area-inset-right)) 18px max(18px, env(safe-area-inset-left));
   }
 
   /* 戰術室雙欄佈局 */
@@ -175,8 +197,13 @@
     font-size: 0.98rem;
     font-weight: 700;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+  }
+  .head-hint {
+    font-size: 0.75rem;
+    color: var(--text-muted);
   }
   .badge {
     display: inline-block;
@@ -187,6 +214,7 @@
     background: rgba(56, 189, 248, 0.16);
     color: #7dd3fc;
     border: 1px solid rgba(56, 189, 248, 0.35);
+    white-space: nowrap;
   }
   .badge.warn {
     background: rgba(245, 158, 11, 0.18);
@@ -216,16 +244,18 @@
   .scn-btn {
     flex: 1 1 auto;
     min-width: 112px;
+    min-height: 38px;
     border: 1px solid var(--border);
     background: #131f33;
     color: var(--text-sub);
-    padding: 7px 10px;
+    padding: 7px 11px;
     border-radius: var(--radius-sm);
-    font-size: 0.78rem;
+    font-size: 0.79rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.18s ease;
     text-align: center;
+    white-space: nowrap;
   }
   .scn-btn:hover {
     border-color: #60a5fa;
@@ -238,7 +268,7 @@
     box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
   }
 
-  /* SVG 球場容器 */
+  /* SVG 球場容器：平時允許正常上下滑動，僅在開啟沙盤時鎖定 touch-action */
   .court-wrap {
     position: relative;
     padding: 12px;
@@ -246,11 +276,22 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    touch-action: pan-y pinch-zoom;
+    transition: box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+  .court-wrap.sandbox-active {
+    touch-action: none;
+    background: #12151f;
+    box-shadow: inset 0 0 0 2px rgba(245, 158, 11, 0.75);
+  }
+  .court-wrap.sandbox-active #courtSvg,
+  .court-wrap.sandbox-active .player-node,
+  .court-wrap.sandbox-active .ball-group {
     touch-action: none;
   }
   #courtSvg {
     width: 100%;
-    max-width: 640px;
+    max-width: 660px;
     height: auto;
     display: block;
     border-radius: 12px;
@@ -259,28 +300,52 @@
     -webkit-user-select: none;
   }
 
+  /* SVG 標註文字描邊提升細芒可讀性 */
+  .court-label-light-halo {
+    paint-order: stroke;
+    stroke: rgba(255, 247, 237, 0.72);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  .court-label-dark-halo {
+    paint-order: stroke;
+    stroke: rgba(15, 23, 42, 0.85);
+    stroke-width: 3.2px;
+    stroke-linejoin: round;
+  }
+  .threat-label-text {
+    paint-order: stroke;
+    stroke: rgba(15, 23, 42, 0.9);
+    stroke-width: 3.2px;
+    stroke-linejoin: round;
+  }
+
   /* 球員動畫 */
   .player-node {
     transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
     cursor: pointer;
+    outline: none;
   }
   .player-node.dragging {
     transition: none !important;
     cursor: grabbing;
   }
   .player-node .hit-ring {
-    transition: opacity 0.2s ease, r 0.2s ease;
+    transition: opacity 0.2s ease;
   }
   .player-node:hover .hit-ring {
-    opacity: 0.45;
+    opacity: 0.4;
   }
   .player-node.selected .hit-ring {
-    opacity: 0.9;
+    opacity: 0.92;
     stroke: #facc15;
-    stroke-width: 3.5;
+    stroke-width: 3.6;
   }
   .ball-group {
     transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+  .sandbox-active .ball-group {
     cursor: grab;
   }
   .ball-group.dragging {
@@ -288,27 +353,30 @@
     cursor: grabbing;
   }
   .zone-poly {
-    transition: all 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: fill-opacity 0.25s ease, stroke 0.25s ease, stroke-opacity 0.25s ease;
   }
   .threat-pulse {
     animation: pulseThreat 2s ease-in-out infinite;
   }
   @keyframes pulseThreat {
-    0%, 100% { fill-opacity: 0.18; stroke-opacity: 0.65; }
-    50% { fill-opacity: 0.38; stroke-opacity: 1; }
+    0%, 100% { fill-opacity: 0.2; stroke-opacity: 0.7; }
+    50% { fill-opacity: 0.4; stroke-opacity: 1; }
   }
+  /* 改用 transform: scale 支援 iOS Safari 與所有手機瀏覽器 */
   .ball-halo {
+    transform-box: fill-box;
+    transform-origin: center;
     animation: ballGlow 1.8s ease-in-out infinite;
   }
   @keyframes ballGlow {
-    0%, 100% { r: 22; opacity: 0.45; }
-    50% { r: 27; opacity: 0.18; }
+    0%, 100% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.25); opacity: 0.16; }
   }
   .chaser-ring {
     animation: chaserPulse 1.6s ease-in-out infinite;
   }
   @keyframes chaserPulse {
-    0%, 100% { stroke-opacity: 0.95; stroke-width: 3; }
+    0%, 100% { stroke-opacity: 0.95; stroke-width: 3.2; }
     50% { stroke-opacity: 0.45; stroke-width: 5.5; }
   }
 
@@ -333,15 +401,18 @@
     border: 1px solid var(--border-light);
     background: #1e293b;
     color: #f1f5f9;
-    padding: 6px 11px;
-    border-radius: 8px;
-    font-size: 0.8rem;
+    padding: 8px 12px;
+    min-height: 40px;
+    border-radius: 9px;
+    font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 5px;
+    white-space: nowrap;
   }
   .ctrl-btn:hover {
     background: #334155;
@@ -355,25 +426,21 @@
   .ctrl-btn.primary:hover {
     background: #0369a1;
   }
-  .ctrl-btn.active-toggle {
-    background: rgba(245, 158, 11, 0.22);
-    border-color: #f59e0b;
-    color: #fde68a;
-  }
   .speed-select {
     background: #0f172a;
     color: #e2e8f0;
     border: 1px solid var(--border-light);
-    border-radius: 8px;
-    padding: 5px 8px;
-    font-size: 0.78rem;
+    border-radius: 9px;
+    padding: 7px 10px;
+    min-height: 40px;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
   }
 
-  /* 圖層開關膠囊 */
+  /* 圖層開關膠囊（使用 JS class 同步支援所有舊版手機瀏覽器） */
   .layer-bar {
-    padding: 9px 14px;
+    padding: 10px 14px;
     background: rgba(11, 18, 32, 0.72);
     border-top: 1px solid var(--border);
     display: flex;
@@ -384,13 +451,14 @@
   .layer-pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 5px 10px;
+    gap: 6px;
+    padding: 6px 11px;
+    min-height: 36px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: #131f33;
     color: var(--text-sub);
-    font-size: 0.75rem;
+    font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     user-select: none;
@@ -399,15 +467,17 @@
   .layer-pill input {
     accent-color: #38bdf8;
     margin: 0;
+    width: 15px;
+    height: 15px;
     cursor: pointer;
   }
-  .layer-pill:has(input:checked) {
-    background: rgba(56, 189, 248, 0.14);
-    border-color: rgba(56, 189, 248, 0.55);
+  .layer-pill.checked {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.6);
     color: #e0f2fe;
   }
-  .layer-pill.sandbox-pill:has(input:checked) {
-    background: rgba(245, 158, 11, 0.18);
+  .layer-pill.sandbox-pill.checked {
+    background: rgba(245, 158, 11, 0.22);
     border-color: #f59e0b;
     color: #fef3c7;
   }
@@ -449,15 +519,15 @@
   .explain-box.rotate h4 { color: #34d399; }
   .explain-box p {
     margin: 0;
-    font-size: 0.83rem;
+    font-size: 0.85rem;
     color: #e2e8f0;
   }
 
   /* 選取球員詳解卡片 */
   .selected-player-card {
-    margin: 12px 16px 0;
-    padding: 11px 14px;
-    background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(15, 23, 42, 0.9));
+    margin: 10px 14px;
+    padding: 11px 13px;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(15, 23, 42, 0.94));
     border: 1px solid #3b82f6;
     border-radius: 10px;
     display: none;
@@ -466,12 +536,71 @@
     display: block;
   }
   .selected-player-card.offense-sel {
-    background: linear-gradient(135deg, rgba(249, 115, 22, 0.18), rgba(15, 23, 42, 0.9));
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(15, 23, 42, 0.94));
     border-color: #f97316;
   }
   .selected-player-card.chaser-sel {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(15, 23, 42, 0.9));
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(15, 23, 42, 0.94));
     border-color: #f59e0b;
+  }
+  .sel-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+  }
+  .sel-close-btn {
+    min-width: 36px;
+    min-height: 36px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.6);
+    color: #cbd5e1;
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sel-close-btn:hover {
+    background: rgba(51, 65, 85, 0.85);
+    color: #fff;
+  }
+
+  /* 提示條 */
+  .sandbox-banner {
+    display: none;
+    margin: 10px 14px 0;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.55);
+    color: #fef3c7;
+    font-size: 0.8rem;
+    font-weight: 600;
+    gap: 8px;
+    line-height: 1.45;
+  }
+  .sandbox-banner.show {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .sandbox-follow-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    min-height: 34px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    white-space: nowrap;
   }
 
   /* 右側教學內容面板 */
@@ -479,7 +608,7 @@
     padding: 16px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
   }
   .section-card {
     background: var(--bg-card);
@@ -489,10 +618,11 @@
   }
   .section-card h3 {
     margin: 0 0 10px;
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     font-weight: 700;
     color: #f1f5f9;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
@@ -501,16 +631,16 @@
   /* 六維能力長條圖 */
   .stat-row {
     display: grid;
-    grid-template-columns: 82px 1fr 34px;
+    grid-template-columns: 78px 1fr 28px;
     align-items: center;
     gap: 10px;
-    margin-bottom: 8px;
-    font-size: 0.8rem;
+    margin-bottom: 9px;
+    font-size: 0.82rem;
   }
   .stat-row:last-child { margin-bottom: 0; }
   .stat-label { color: var(--text-sub); font-weight: 600; }
   .stat-track {
-    height: 9px;
+    height: 10px;
     background: #1e293b;
     border-radius: 999px;
     overflow: hidden;
@@ -525,7 +655,7 @@
   /* 口訣 */
   .mantra-list {
     display: grid;
-    gap: 7px;
+    gap: 8px;
   }
   .mantra-item {
     display: flex;
@@ -533,9 +663,9 @@
     gap: 9px;
     background: rgba(56, 189, 248, 0.08);
     border: 1px solid rgba(56, 189, 248, 0.25);
-    padding: 8px 10px;
+    padding: 9px 11px;
     border-radius: 9px;
-    font-size: 0.83rem;
+    font-size: 0.84rem;
     color: #e0f2fe;
   }
   .mantra-num {
@@ -550,7 +680,7 @@
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    margin-top: 1px;
+    margin-top: 2px;
   }
 
   /* 位置清單 */
@@ -562,7 +692,7 @@
     border: 1px solid var(--border);
     background: #131f33;
     border-radius: 9px;
-    padding: 9px 11px;
+    padding: 10px 12px;
     cursor: pointer;
     transition: all 0.18s ease;
   }
@@ -572,19 +702,41 @@
   }
   .role-item-head {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
+    gap: 6px;
     margin-bottom: 4px;
     font-weight: 700;
-    font-size: 0.84rem;
+    font-size: 0.85rem;
     color: #f8fafc;
   }
   .role-item p {
-    margin: 2px 0;
-    font-size: 0.78rem;
+    margin: 3px 0;
+    font-size: 0.8rem;
     color: var(--text-sub);
   }
   .role-item strong { color: #93c5fd; }
+  .jump-court-btn {
+    display: none;
+    margin-top: 7px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(2, 132, 199, 0.18);
+    color: #7dd3fc;
+    padding: 6px 11px;
+    min-height: 34px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  @media (max-width: 1024px) {
+    .role-item.active .jump-court-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+  }
 
   /* 錯誤 vs 正確 */
   .dos-donts {
@@ -592,13 +744,13 @@
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
-  @media (max-width: 540px) {
+  @media (max-width: 560px) {
     .dos-donts { grid-template-columns: 1fr; }
   }
   .dd-col {
     border-radius: 10px;
-    padding: 10px;
-    font-size: 0.79rem;
+    padding: 11px;
+    font-size: 0.81rem;
   }
   .dd-col.dont {
     background: rgba(239, 68, 68, 0.08);
@@ -610,13 +762,13 @@
   }
   .dd-col h4 {
     margin: 0 0 6px;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
   }
   .dd-col.dont h4 { color: #fca5a5; }
   .dd-col.do h4 { color: #6ee7b7; }
   .dd-col ul {
     margin: 0;
-    padding-left: 16px;
+    padding-left: 17px;
     color: #e2e8f0;
   }
   .dd-col li { margin-bottom: 5px; }
@@ -625,30 +777,45 @@
   .counter-tags {
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
   }
   .counter-item {
     background: rgba(245, 158, 11, 0.08);
     border-left: 3px solid #f59e0b;
-    padding: 7px 10px;
+    padding: 8px 11px;
     border-radius: 0 8px 8px 0;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     color: #e2e8f0;
   }
   .counter-item b { color: #fcd34d; }
 
-  /* 比較表 */
+  /* 比較表：改用 border-collapse: separate 以確保手機固定首欄生效 */
   .module-section {
-    margin-top: 22px;
+    margin-top: 20px;
+  }
+  .swipe-hint {
+    display: none;
+    padding: 7px 14px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.1);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  @media (max-width: 820px) {
+    .swipe-hint { display: block; }
   }
   .table-wrap {
     overflow-x: auto;
-    padding: 14px;
+    -webkit-overflow-scrolling: touch;
+    padding: 12px 14px 16px;
   }
   table.compare-table {
     width: 100%;
-    border-collapse: collapse;
-    min-width: 760px;
+    border-collapse: separate;
+    border-spacing: 0;
+    min-width: 700px;
     font-size: 0.84rem;
   }
   table.compare-table th,
@@ -657,21 +824,37 @@
     border-bottom: 1px solid var(--border);
     text-align: left;
     vertical-align: top;
+    line-height: 1.48;
   }
   table.compare-table th {
     background: #131f33;
     color: #7dd3fc;
     font-weight: 700;
-    position: sticky;
-    top: 0;
+    border-top: 1px solid var(--border);
   }
   table.compare-table tr:hover td {
     background: rgba(56, 189, 248, 0.05);
   }
+  table.compare-table th:first-child,
   table.compare-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
     font-weight: 700;
     color: #f8fafc;
     white-space: nowrap;
+    border-right: 1px solid var(--border);
+    box-shadow: 4px 0 8px rgba(0, 0, 0, 0.28);
+  }
+  table.compare-table th:first-child {
+    z-index: 3;
+    background: #0f1a2e;
+  }
+  table.compare-table td:first-child {
+    background: #182336;
+  }
+  table.compare-table tr:hover td:first-child {
+    background: #1f2e47;
   }
 
   /* 測驗區 */
@@ -710,27 +893,29 @@
     padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 10px;
   }
   .q-title {
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     font-weight: 700;
     color: #f8fafc;
-    line-height: 1.45;
+    line-height: 1.48;
   }
   .q-opts {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
   }
   .q-opt {
     border: 1px solid var(--border);
     background: #131f33;
     color: #e2e8f0;
-    padding: 8px 11px;
-    border-radius: 8px;
+    padding: 10px 12px;
+    min-height: 44px;
+    border-radius: 9px;
     text-align: left;
-    font-size: 0.81rem;
+    font-size: 0.84rem;
+    line-height: 1.4;
     cursor: pointer;
     transition: all 0.15s ease;
   }
@@ -751,49 +936,219 @@
   }
   .q-feedback {
     display: none;
-    padding: 9px 11px;
-    border-radius: 8px;
-    font-size: 0.79rem;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 0.82rem;
     background: rgba(30, 41, 59, 0.9);
     border: 1px solid var(--border-light);
     color: #e2e8f0;
+    line-height: 1.5;
   }
-  .q-feedback.show { display: block; }
+  .q-feedback.show {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
   .demo-link-btn {
     align-self: flex-start;
-    margin-top: 2px;
-    border: 1px solid rgba(56, 189, 248, 0.5);
-    background: rgba(2, 132, 199, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(2, 132, 199, 0.22);
     color: #7dd3fc;
-    padding: 5px 10px;
+    padding: 8px 14px;
+    min-height: 38px;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
   }
   .demo-link-btn:hover {
-    background: rgba(2, 132, 199, 0.35);
+    background: rgba(2, 132, 199, 0.38);
     color: #fff;
   }
 
-  /* 提示文字 */
-  .sandbox-banner {
-    display: none;
-    margin: 8px 14px 0;
-    padding: 8px 12px;
-    border-radius: 9px;
-    background: rgba(245, 158, 11, 0.15);
-    border: 1px solid rgba(245, 158, 11, 0.5);
-    color: #fef3c7;
-    font-size: 0.79rem;
-    font-weight: 600;
+  /* 捲動條美化（隱藏橫向滑動條但保留捲動） */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
-  .sandbox-banner.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 
-  .hidden { display: none !important; }
+  /* 手機版專屬響應式調優 */
+  @media (max-width: 768px) {
+    .app-header {
+      position: static;
+    }
+    #workspaceSection,
+    #compareSection,
+    #quizSection {
+      scroll-margin-top: 12px;
+    }
+    .header-inner {
+      padding: 10px max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left));
+      gap: 9px;
+    }
+    .brand {
+      width: 100%;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+    }
+    .brand-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+    .brand h1 {
+      font-size: 1rem;
+    }
+    .brand p {
+      font-size: 0.72rem;
+    }
+    .tab-bar {
+      width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      padding-bottom: 2px;
+      gap: 7px;
+    }
+    .tab-btn {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      padding: 8px 13px;
+      min-height: 40px;
+      font-size: 0.82rem;
+    }
+    .container {
+      padding: 8px max(8px, env(safe-area-inset-right)) 14px max(8px, env(safe-area-inset-left));
+    }
+    .workspace {
+      gap: 14px;
+    }
+    .panel {
+      border-radius: 12px;
+    }
+    .panel-head {
+      padding: 10px 12px;
+      gap: 6px;
+    }
+    .panel-title {
+      font-size: 0.94rem;
+    }
+    .head-hint {
+      font-size: 0.72rem;
+      width: 100%;
+    }
+    .scenario-strip {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      padding: 8px 10px;
+      gap: 7px;
+    }
+    .scn-btn {
+      flex: 0 0 auto;
+      min-width: auto;
+      scroll-snap-align: start;
+      padding: 8px 12px;
+      min-height: 38px;
+      font-size: 0.8rem;
+    }
+    .court-wrap {
+      padding: 6px;
+    }
+    #courtSvg {
+      border-radius: 9px;
+    }
+    .sandbox-banner {
+      margin: 8px 10px 0;
+      padding: 8px 10px;
+      font-size: 0.77rem;
+    }
+    .selected-player-card {
+      margin: 8px 10px;
+      padding: 10px 12px;
+    }
+    .live-explain {
+      padding: 10px 12px;
+    }
+    .info-body {
+      padding: 12px;
+      gap: 12px;
+    }
+    .section-card {
+      padding: 11px 12px;
+    }
+    .layer-bar {
+      padding: 9px 10px;
+      gap: 6px;
+    }
+    .layer-pill {
+      padding: 6px 10px;
+      font-size: 0.76rem;
+    }
+    .table-wrap {
+      padding: 10px 10px 14px;
+    }
+    table.compare-table {
+      font-size: 0.8rem;
+    }
+    table.compare-table th,
+    table.compare-table td {
+      padding: 9px 10px;
+    }
+    .quiz-wrap {
+      padding: 12px;
+    }
+    .quiz-header-bar {
+      padding: 10px 12px;
+    }
+    .q-card {
+      padding: 12px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .brand p {
+      display: none;
+    }
+    .controls-bar {
+      padding: 9px 10px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+    }
+    .ctrl-group {
+      width: 100%;
+    }
+    .ctrl-group.playback-group .ctrl-btn {
+      flex: 1 1 0;
+      padding: 8px 6px;
+      font-size: 0.8rem;
+    }
+    .ctrl-group.playback-group #btnPlay {
+      flex: 1.35 1 0;
+    }
+    .ctrl-group.meta-group {
+      justify-content: space-between;
+    }
+    .ctrl-group.meta-group .speed-select {
+      flex: 1 1 auto;
+    }
+    .ctrl-group.meta-group #btnReset {
+      flex: 1 1 auto;
+    }
+  }
+
   footer {
     text-align: center;
-    padding: 24px 16px 36px;
+    padding: 20px 16px max(28px, env(safe-area-inset-bottom));
     color: var(--text-muted);
     font-size: 0.78rem;
   }
@@ -810,12 +1165,12 @@
           <path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"></path>
         </svg>
       </div>
-      <div>
+      <div class="brand-text">
         <h1>籃球聯防互動戰術室：2-1-2、2-3、3-2 與 Box-and-One</h1>
         <p>FIBA 半場比例動態模擬・強弱側協防原則・自由拖曳沙盤・實戰測驗</p>
       </div>
     </div>
-    <nav class="tab-bar" aria-label="防守陣型切換">
+    <nav class="tab-bar no-scrollbar" aria-label="防守陣型切換">
       <button class="tab-btn active" data-def="212">2-1-2 聯防</button>
       <button class="tab-btn" data-def="23">2-3 聯防</button>
       <button class="tab-btn" data-def="32">3-2 聯防</button>
@@ -835,19 +1190,19 @@
           <span id="boardTitle">2-1-2 聯防互動半場</span>
           <span id="boardBadge" class="badge">均衡型・新手首選</span>
         </h2>
-        <div style="font-size:0.75rem;color:var(--text-muted);">
-          提示：可點擊球員看責任，或點擊 <strong style="color:#fbbf24;">O1–O5</strong> 傳球／拖曳沙盤
+        <div class="head-hint">
+          點擊球員看責任・點 <strong style="color:#fbbf24;">O1–O5</strong> 模擬傳球・開沙盤可自由拖曳
         </div>
       </div>
 
       <!-- 5 個情境按鈕 -->
-      <div id="scenarioStrip" class="scenario-strip"></div>
+      <div id="scenarioStrip" class="scenario-strip no-scrollbar" role="tablist" aria-label="戰術情境"></div>
 
       <!-- 沙盤提示條 -->
       <div id="sandboxBanner" class="sandbox-banner">
-        <span>自由拖曳沙盤已開啟：拖曳場上任何球員（或拖曳籃球到三分線外、底角、罰球線）觀察即時聯防輪轉。</span>
-        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
-          <input type="checkbox" id="chkAutoFollow" checked style="accent-color:#f59e0b;" />
+        <span>自由拖曳沙盤已開啟：拖曳球員或籃球觀察即時聯防輪轉（關閉沙盤即可恢復在球場區域上下捲動頁面）。</span>
+        <label class="sandbox-follow-label">
+          <input type="checkbox" id="chkAutoFollow" checked style="accent-color:#f59e0b;width:15px;height:15px;margin:0;" />
           自動聯防模擬跟隨
         </label>
       </div>
@@ -855,9 +1210,9 @@
       <!-- 選取球員詳解 -->
       <div id="selectedPlayerCard" class="selected-player-card"></div>
 
-      <!-- SVG 半場籃球場 -->
-      <div class="court-wrap">
-        <svg id="courtSvg" viewBox="0 0 600 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FIBA 半場籃球戰術板">
+      <!-- SVG 半場籃球場（裁切多餘外邊距以放大手機版顯示比例，不影響座標系統） -->
+      <div id="courtWrap" class="court-wrap">
+        <svg id="courtSvg" viewBox="18 20 564 522" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FIBA 半場籃球戰術板">
           <defs>
             <!-- 暖木紋背景 -->
             <linearGradient id="woodBase" x1="0" y1="0" x2="0" y2="1">
@@ -874,7 +1229,7 @@
             <!-- 禁區漆面 -->
             <linearGradient id="paintGrad" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.72"/>
-              <stop offset="100%" stop-color="#0f294a" stop-opacity="0.82"/>
+              <stop offset="100%" stop-color="#0f294a" stop-opacity="0.84"/>
             </linearGradient>
             <!-- 籃球漸層 -->
             <radialGradient id="ballGrad" cx="35%" cy="35%" r="65%">
@@ -883,11 +1238,11 @@
               <stop offset="100%" stop-color="#9a3412"/>
             </radialGradient>
             <!-- 防守移動箭頭 -->
-            <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
-              <path d="M0,1 L7,4 L0,7 Z" fill="#38bdf8"/>
+            <marker id="arrowBlue" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M0,0.8 L8,4.5 L0,8.2 Z" fill="#38bdf8"/>
             </marker>
-            <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
-              <path d="M0,1 L7,4 L0,7 Z" fill="#f59e0b"/>
+            <marker id="arrowGold" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+              <path d="M0,0.8 L8,4.5 L0,8.2 Z" fill="#f59e0b"/>
             </marker>
             <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
               <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity="0.45"/>
@@ -911,8 +1266,7 @@
           <!-- 禁區外框 -->
           <rect x="215" y="40" width="170" height="201" fill="none" stroke="#ffffff" stroke-width="2.8"/>
 
-          <!-- 三分線（FIBA比例：底角 x=71 / x=529 到 y=144，接續半徑 234 的弧線，圓心 (300,95)） -->
-          <!-- dy = 144-95 = 49, dx = sqrt(234^2 - 49^2) ≈ 228.8 -> 300±229 -->
+          <!-- 三分線（FIBA比例） -->
           <path d="M 71 40 L 71 144 A 234 234 0 0 0 529 144 L 529 40" fill="none" stroke="#ffffff" stroke-width="3"/>
 
           <!-- 合理衝撞半圓 (籃框中心 300,95 半徑 42) -->
@@ -938,25 +1292,25 @@
 
           <!-- 圖層 3：球側 Strong Side / 弱側 Help Side 分界線 -->
           <g id="layerSideLine" style="display:none;">
-            <line id="sideSplitLine" x1="300" y1="40" x2="300" y2="525" stroke="#fde047" stroke-width="2.4" stroke-dasharray="10 7" opacity="0.85"/>
-            <rect id="strongTagBg" x="150" y="492" width="116" height="24" rx="12" fill="#0f172a" fill-opacity="0.85" stroke="#f59e0b" stroke-width="1.4"/>
-            <text id="strongTagText" x="208" y="508" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="700">強側 Strong Side</text>
-            <rect id="weakTagBg" x="334" y="492" width="116" height="24" rx="12" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-width="1.4"/>
-            <text id="weakTagText" x="392" y="508" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">弱側 Help Side</text>
+            <line id="sideSplitLine" x1="300" y1="40" x2="300" y2="525" stroke="#fde047" stroke-width="2.6" stroke-dasharray="10 7" opacity="0.88"/>
+            <rect id="strongTagBg" x="92" y="486" width="136" height="28" rx="14" fill="#0f172a" fill-opacity="0.9" stroke="#f59e0b" stroke-width="1.6"/>
+            <text id="strongTagText" x="160" y="505" text-anchor="middle" fill="#fcd34d" font-size="12.5" font-weight="800">強側 Strong Side</text>
+            <rect id="weakTagBg" x="372" y="486" width="136" height="28" rx="14" fill="#0f172a" fill-opacity="0.9" stroke="#38bdf8" stroke-width="1.6"/>
+            <text id="weakTagText" x="440" y="505" text-anchor="middle" fill="#7dd3fc" font-size="12.5" font-weight="800">弱側 Help Side</text>
           </g>
 
-          <!-- 圖層 4：場地位置標註 -->
-          <g id="layerLabels" font-size="11" font-weight="700" text-anchor="middle" opacity="0.86">
-            <text x="300" y="352" fill="#1e293b">弧頂 Top</text>
-            <text x="122" y="294" fill="#1e293b">左45° Wing</text>
-            <text x="478" y="294" fill="#1e293b">右45° Wing</text>
-            <text x="58" y="102" fill="#1e293b" font-size="10">左底角</text>
-            <text x="542" y="102" fill="#1e293b" font-size="10">右底角</text>
-            <text x="300" y="261" fill="#f8fafc" font-size="10">高位 High Post</text>
-            <text x="180" y="128" fill="#1e293b" font-size="10">左低位</text>
-            <text x="420" y="128" fill="#1e293b" font-size="10">右低位</text>
-            <text x="132" y="88" fill="#1e293b" font-size="9.5">短角</text>
-            <text x="468" y="88" fill="#1e293b" font-size="9.5">短角</text>
+          <!-- 圖層 4：場地位置標註（已放大字級與加描邊提升手機可讀性） -->
+          <g id="layerLabels" font-size="13.5" font-weight="800" text-anchor="middle" opacity="0.94">
+            <text x="300" y="370" fill="#0f172a" class="court-label-light-halo">弧頂 Top</text>
+            <text x="118" y="308" fill="#0f172a" class="court-label-light-halo">左45° Wing</text>
+            <text x="482" y="308" fill="#0f172a" class="court-label-light-halo">右45° Wing</text>
+            <text x="66" y="64" fill="#0f172a" font-size="12.5" class="court-label-light-halo">左底角</text>
+            <text x="534" y="64" fill="#0f172a" font-size="12.5" class="court-label-light-halo">右底角</text>
+            <text x="300" y="268" fill="#f8fafc" font-size="12.5" class="court-label-dark-halo">高位 High Post</text>
+            <text x="176" y="160" fill="#0f172a" font-size="12.5" class="court-label-light-halo">左低位</text>
+            <text x="424" y="160" fill="#0f172a" font-size="12.5" class="court-label-light-halo">右低位</text>
+            <text x="148" y="66" fill="#0f172a" font-size="12" class="court-label-light-halo">短角</text>
+            <text x="452" y="66" fill="#0f172a" font-size="12" class="court-label-light-halo">短角</text>
           </g>
 
           <!-- 圖層 5：防守移動軌跡箭頭 -->
@@ -968,24 +1322,25 @@
           <!-- 圖層 7：防守球員 X1-X5 -->
           <g id="layerDefense"></g>
 
-          <!-- 圖層 8：立體籃球圖示 -->
+          <!-- 圖層 8：立體籃球圖示（含放大透明觸控熱區） -->
           <g id="ballGroup" class="ball-group" transform="translate(300,326)" filter="url(#softShadow)">
+            <circle cx="0" cy="0" r="25" fill="transparent" pointer-events="all"/>
             <circle class="ball-halo" cx="0" cy="0" r="22" fill="var(--offense-glow)"/>
-            <circle cx="0" cy="0" r="10.5" fill="url(#ballGrad)" stroke="#431407" stroke-width="1.4"/>
-            <path d="M-10,0 H10 M0,-10 V10 M-7,-7 C-2,-2 -2,2 -7,7 M7,-7 C2,-2 2,2 7,7" fill="none" stroke="#431407" stroke-width="1" opacity="0.75"/>
+            <circle cx="0" cy="0" r="12.5" fill="url(#ballGrad)" stroke="#431407" stroke-width="1.5"/>
+            <path d="M-12,0 H12 M0,-12 V12 M-8.5,-8.5 C-2.5,-2.5 -2.5,2.5 -8.5,8.5 M8.5,-8.5 C2.5,-2.5 2.5,2.5 8.5,8.5" fill="none" stroke="#431407" stroke-width="1.1" opacity="0.78"/>
           </g>
         </svg>
       </div>
 
       <!-- 播放控制列 -->
       <div class="controls-bar">
-        <div class="ctrl-group">
+        <div class="ctrl-group playback-group">
           <button class="ctrl-btn" id="btnPrev" title="上一個情境">◀ 上一步</button>
           <button class="ctrl-btn primary" id="btnPlay" title="自動播放所有情境">▶ 自動播放</button>
           <button class="ctrl-btn" id="btnNext" title="下一個情境">下一步 ▶</button>
         </div>
-        <div class="ctrl-group">
-          <label for="speedSelect" style="font-size:0.76rem;color:var(--text-muted);">速度</label>
+        <div class="ctrl-group meta-group">
+          <label for="speedSelect" style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;">速度</label>
           <select id="speedSelect" class="speed-select">
             <option value="2800">慢 (2.8s)</option>
             <option value="1800" selected>中 (1.8s)</option>
@@ -997,11 +1352,11 @@
 
       <!-- 視覺輔助圖層開關 -->
       <div class="layer-bar">
-        <label class="layer-pill"><input type="checkbox" id="chkZones" checked />聯防責任區</label>
-        <label class="layer-pill"><input type="checkbox" id="chkTrails" checked />移動軌跡箭頭</label>
-        <label class="layer-pill"><input type="checkbox" id="chkThreats" checked />威脅/空檔熱區</label>
+        <label class="layer-pill checked"><input type="checkbox" id="chkZones" checked />聯防責任區</label>
+        <label class="layer-pill checked"><input type="checkbox" id="chkTrails" checked />移動軌跡箭頭</label>
+        <label class="layer-pill checked"><input type="checkbox" id="chkThreats" checked />威脅/空檔熱區</label>
         <label class="layer-pill"><input type="checkbox" id="chkSideLine" />強弱側分界線</label>
-        <label class="layer-pill"><input type="checkbox" id="chkLabels" checked />場地標註</label>
+        <label class="layer-pill checked"><input type="checkbox" id="chkLabels" checked />場地標註</label>
         <label class="layer-pill sandbox-pill"><input type="checkbox" id="chkSandbox" />自由拖曳沙盤</label>
       </div>
 
@@ -1032,12 +1387,12 @@
     <aside class="panel">
       <div class="panel-head">
         <h2 class="panel-title">系統化戰術教學 <span id="infoDefTag" class="badge">2-1-2</span></h2>
-        <span style="font-size:0.74rem;color:var(--text-muted);">隨左側陣型即時切換</span>
+        <span class="head-hint" style="width:auto;">隨左側陣型即時切換</span>
       </div>
       <div class="info-body">
         <!-- 六維能力評分 -->
         <div class="section-card">
-          <h3>六維防守能力評分 <span style="font-size:0.72rem;color:var(--text-muted);">滿分 10</span></h3>
+          <h3>六維防守能力評分 <span style="font-size:0.74rem;color:var(--text-muted);">滿分 10</span></h3>
           <div id="statBars"></div>
         </div>
 
@@ -1049,7 +1404,7 @@
 
         <!-- 分位置學習清單 -->
         <div class="section-card">
-          <h3>分位置學習指引 <span style="font-size:0.72rem;color:#7dd3fc;">點擊高亮球場球員</span></h3>
+          <h3>分位置學習指引 <span style="font-size:0.74rem;color:#7dd3fc;">點擊高亮球場球員</span></h3>
           <div id="roleList" class="role-list"></div>
         </div>
 
@@ -1083,6 +1438,7 @@
       <h2 class="panel-title">四大聯防並排對照總覽</h2>
       <span class="badge warn">快速選擇適合球隊的體系</span>
     </div>
+    <div class="swipe-hint">← 左右滑動查看完整四大聯防對照（首欄已固定） →</div>
     <div class="table-wrap">
       <table class="compare-table">
         <thead>
@@ -1166,7 +1522,7 @@
 </main>
 
 <footer>
-  籃球聯防互動戰術室・離線單檔完整版・FIBA 半場比例 SVG 渲染
+  籃球聯防互動戰術室・手機最佳化離線單檔完整版・FIBA 半場比例 SVG 渲染
 </footer>
 
 <script>
@@ -1175,7 +1531,7 @@
 
   /* =========================================================
      1. 核心資料：四大聯防陣型、情境座標、責任區、教學內容
-     SVG viewBox: 0 0 600 560
+     SVG viewBox: 18 20 564 522（內容座標維持 0..600 x 0..560）
      籃框中心 (300,95)，禁區 x:215..385 y:40..241，罰球圈 (300,241)
      ========================================================= */
   const DEFENSES = {
@@ -1236,8 +1592,8 @@
             { id: 'X4', pts: '355,55 525,55 525,200 355,200', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 88, cy: 96, rx: 32, ry: 28, label: '底角空檔' },
-            { type: 'ellipse', cx: 512, cy: 96, rx: 32, ry: 28, label: '底角空檔' }
+            { type: 'ellipse', cx: 88, cy: 96, rx: 34, ry: 28, label: '底角空檔' },
+            { type: 'ellipse', cx: 512, cy: 96, rx: 34, ry: 28, label: '底角空檔' }
           ],
           explain: {
             state: '球在弧頂 O1，雙方完成初始站位。',
@@ -1263,8 +1619,8 @@
             { id: 'X4', pts: '260,55 445,55 445,180 260,180', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 88, cy: 96, rx: 32, ry: 26, label: '底角傳球' },
-            { type: 'ellipse', cx: 472, cy: 268, rx: 38, ry: 26, label: '弱側轉移' }
+            { type: 'ellipse', cx: 88, cy: 96, rx: 34, ry: 27, label: '底角傳球' },
+            { type: 'ellipse', cx: 472, cy: 268, rx: 40, ry: 27, label: '弱側轉移' }
           ],
           explain: {
             state: '球傳向左 45° 翼位 O2，左側成為強側（Strong Side）。',
@@ -1280,7 +1636,7 @@
             O1: [305, 326], O2: [130, 278], O3: [468, 258], O4: [120, 114], O5: [506, 98]
           },
           defense: {
-            X1: [298, 204], X2: [404, 212], X5: [390, 122], X3: [286, 98], X4: [480, 102]
+            X1: [298, 204], X2: [404, 212], X5: [390, 122], X3: [286, 98], X4: [472, 102]
           },
           zones: [
             { id: 'X4', pts: '420,45 552,45 552,175 420,175', fill: '#1e40af' },
@@ -1290,8 +1646,8 @@
             { id: 'X1', pts: '175,165 348,165 348,295 175,295', fill: '#3b82f6' }
           ],
           threats: [
-            { type: 'ellipse', cx: 304, cy: 316, rx: 42, ry: 26, label: '弧頂回傳' },
-            { type: 'ellipse', cx: 132, cy: 265, rx: 36, ry: 26, label: '弱側空檔' }
+            { type: 'ellipse', cx: 304, cy: 316, rx: 44, ry: 27, label: '弧頂回傳' },
+            { type: 'ellipse', cx: 132, cy: 265, rx: 38, ry: 27, label: '弱側空檔' }
           ],
           explain: {
             state: '球迅速導傳到右底角 O5，進入 2-1-2 最考驗輪轉的時刻。',
@@ -1307,7 +1663,7 @@
             O1: [300, 336], O2: [130, 272], O3: [470, 272], O4: [228, 128], O5: [300, 232]
           },
           defense: {
-            X1: [248, 250], X2: [352, 250], X5: [300, 198], X3: [238, 128], X4: [338, 122]
+            X1: [248, 250], X2: [352, 250], X5: [300, 196], X3: [238, 128], X4: [338, 122]
           },
           zones: [
             { id: 'X5', pts: '245,155 355,155 355,248 245,248', fill: '#0ea5e9' },
@@ -1317,8 +1673,8 @@
             { id: 'X4', pts: '310,60 445,60 445,185 310,185', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 228, cy: 112, rx: 32, ry: 25, label: 'Hi-Lo 塞球' },
-            { type: 'ellipse', cx: 300, cy: 232, rx: 30, ry: 20, label: '中距離肘位' }
+            { type: 'ellipse', cx: 228, cy: 112, rx: 36, ry: 26, label: 'Hi-Lo 塞球' },
+            { type: 'ellipse', cx: 300, cy: 232, rx: 38, ry: 24, label: '中距離肘位' }
           ],
           explain: {
             state: '進攻方將球塞入罰球線高位（High Post）O5 手中。',
@@ -1344,8 +1700,8 @@
             { id: 'X1', pts: '165,190 340,190 340,320 165,320', fill: '#3b82f6' }
           ],
           threats: [
-            { type: 'ellipse', cx: 500, cy: 96, rx: 32, ry: 26, label: '超載底角' },
-            { type: 'ellipse', cx: 302, cy: 330, rx: 36, ry: 24, label: '弧頂空檔' }
+            { type: 'ellipse', cx: 500, cy: 96, rx: 34, ry: 27, label: '超載底角' },
+            { type: 'ellipse', cx: 302, cy: 330, rx: 40, ry: 26, label: '弧頂空檔' }
           ],
           explain: {
             state: '進攻方實施強側超載（Overload）：右翼 O3、右底角 O4、右低位 O5 三人同時擠壓右側。',
@@ -1370,7 +1726,7 @@
         { label: '王牌限制', value: 4, color: '#f87171' }
       ],
       mantras: [
-        '球在弧頂前排併攏，不讓對手輕易直搗罰球線中央（Nail）。',
+        '球在弧頂前排併攏，不讓對手輕鬆直搗罰球線中央（Nail）。',
         '中鋒坐鎮籃框正中，球傳哪邊底角，中鋒就跟過去守低位。',
         '底角防守者衝出去封阻三分，另一側前衛退下來堵住傳球回傳線。'
       ],
@@ -1414,8 +1770,8 @@
             { id: 'X4', pts: '368,55 535,55 535,195 368,195', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 300, cy: 235, rx: 38, ry: 22, label: '高位死角' },
-            { type: 'ellipse', cx: 300, cy: 326, rx: 36, ry: 20, label: '兩衛中縫' }
+            { type: 'ellipse', cx: 300, cy: 235, rx: 40, ry: 24, label: '高位死角' },
+            { type: 'ellipse', cx: 300, cy: 326, rx: 40, ry: 22, label: '兩衛中縫' }
           ],
           explain: {
             state: '球在弧頂 O1，2-3 聯防形成前二後三的銅牆鐵壁。',
@@ -1441,8 +1797,8 @@
             { id: 'X4', pts: '315,55 460,55 460,180 315,180', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 92, cy: 96, rx: 32, ry: 26, label: '左底角' },
-            { type: 'ellipse', cx: 472, cy: 268, rx: 38, ry: 25, label: '弱側翼位' }
+            { type: 'ellipse', cx: 92, cy: 96, rx: 34, ry: 27, label: '左底角' },
+            { type: 'ellipse', cx: 472, cy: 268, rx: 40, ry: 27, label: '弱側翼位' }
           ],
           explain: {
             state: '球傳向左 45° O2，強側左邊壓力升高。',
@@ -1458,7 +1814,7 @@
             O1: [305, 330], O2: [128, 274], O3: [466, 256], O4: [124, 118], O5: [506, 98]
           },
           defense: {
-            X1: [300, 224], X2: [414, 218], X3: [292, 98], X5: [388, 118], X4: [480, 102]
+            X1: [300, 224], X2: [414, 218], X3: [292, 98], X5: [388, 118], X4: [472, 102]
           },
           zones: [
             { id: 'X4', pts: '420,45 552,45 552,180 420,180', fill: '#1e40af' },
@@ -1468,8 +1824,8 @@
             { id: 'X1', pts: '180,175 348,175 348,300 180,300', fill: '#3b82f6' }
           ],
           threats: [
-            { type: 'ellipse', cx: 304, cy: 324, rx: 40, ry: 24, label: '弧頂空檔' },
-            { type: 'ellipse', cx: 124, cy: 118, rx: 32, ry: 24, label: '弱側反彈' }
+            { type: 'ellipse', cx: 304, cy: 324, rx: 42, ry: 26, label: '弧頂空檔' },
+            { type: 'ellipse', cx: 124, cy: 118, rx: 35, ry: 26, label: '弱側反彈' }
           ],
           explain: {
             state: '球傳右底角 O5，啟動 2-3 最標準的「底角鐘擺輪轉」。',
@@ -1495,8 +1851,8 @@
             { id: 'X4', pts: '322,60 460,60 460,185 322,185', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 300, cy: 236, rx: 38, ry: 24, label: 'High Post 空檔' },
-            { type: 'ellipse', cx: 224, cy: 120, rx: 30, ry: 22, label: '高低位配合' }
+            { type: 'ellipse', cx: 300, cy: 236, rx: 46, ry: 26, label: 'High Post 空檔' },
+            { type: 'ellipse', cx: 224, cy: 120, rx: 38, ry: 24, label: '高低位配合' }
           ],
           explain: {
             state: '2-3 最害怕的局面：進攻者成功在罰球線中央（High Post）接球。',
@@ -1522,9 +1878,9 @@
             { id: 'X4', pts: '375,55 540,55 540,195 375,195', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 300, cy: 330, rx: 46, ry: 26, label: '弧頂三分空檔' },
-            { type: 'ellipse', cx: 82, cy: 100, rx: 28, ry: 24, label: '底角拉開' },
-            { type: 'ellipse', cx: 518, cy: 100, rx: 28, ry: 24, label: '底角拉開' }
+            { type: 'ellipse', cx: 300, cy: 330, rx: 50, ry: 27, label: '弧頂三分空檔' },
+            { type: 'ellipse', cx: 82, cy: 100, rx: 32, ry: 25, label: '底角拉開' },
+            { type: 'ellipse', cx: 518, cy: 100, rx: 32, ry: 25, label: '底角拉開' }
           ],
           explain: {
             state: '進攻方將兩翼與底角拉到最開（5-Out），刻意扯開 X1 與 X2 的站位。',
@@ -1593,8 +1949,8 @@
             { id: 'X5', pts: '300,55 495,55 495,195 300,195', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 88, cy: 96, rx: 32, ry: 26, label: '底角空檔' },
-            { type: 'ellipse', cx: 512, cy: 96, rx: 32, ry: 26, label: '底角空檔' }
+            { type: 'ellipse', cx: 88, cy: 96, rx: 34, ry: 27, label: '底角空檔' },
+            { type: 'ellipse', cx: 512, cy: 96, rx: 34, ry: 27, label: '底角空檔' }
           ],
           explain: {
             state: '球在弧頂 O1，3-2 聯防將三個防守者都部署在三分線附近。',
@@ -1620,8 +1976,8 @@
             { id: 'X5', pts: '245,55 435,55 435,180 245,180', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 90, cy: 98, rx: 30, ry: 25, label: '左底角' },
-            { type: 'ellipse', cx: 498, cy: 108, rx: 32, ry: 25, label: '弱側底角' }
+            { type: 'ellipse', cx: 90, cy: 98, rx: 32, ry: 26, label: '左底角' },
+            { type: 'ellipse', cx: 498, cy: 108, rx: 35, ry: 26, label: '弱側底角' }
           ],
           explain: {
             state: '球傳向左 45° O2。',
@@ -1637,7 +1993,7 @@
             O1: [305, 336], O2: [128, 276], O3: [466, 256], O4: [110, 114], O5: [508, 98]
           },
           defense: {
-            X5: [478, 102], X3: [414, 178], X1: [308, 224], X4: [306, 102], X2: [216, 162]
+            X5: [472, 102], X3: [414, 178], X1: [308, 224], X4: [306, 102], X2: [216, 162]
           },
           zones: [
             { id: 'X5', pts: '418,45 555,45 555,180 418,180', fill: '#1e40af' },
@@ -1647,8 +2003,8 @@
             { id: 'X2', pts: '105,105 255,105 255,235 105,235', fill: '#3b82f6' }
           ],
           threats: [
-            { type: 'ellipse', cx: 306, cy: 132, rx: 40, ry: 30, label: '禁區單核護框' },
-            { type: 'ellipse', cx: 112, cy: 114, rx: 32, ry: 24, label: '弱側空檔' }
+            { type: 'ellipse', cx: 306, cy: 132, rx: 46, ry: 30, label: '禁區單核護框' },
+            { type: 'ellipse', cx: 112, cy: 114, rx: 35, ry: 26, label: '弱側空檔' }
           ],
           explain: {
             state: '3-2 最危險局面！球傳入右底角 O5。',
@@ -1664,7 +2020,7 @@
             O1: [300, 326], O2: [126, 268], O3: [474, 268], O4: [248, 294], O5: [400, 128]
           },
           defense: {
-            X1: [300, 292], X2: [204, 250], X3: [402, 248], X4: [236, 134], X5: [364, 128]
+            X1: [300, 290], X2: [204, 250], X3: [402, 248], X4: [236, 134], X5: [364, 128]
           },
           zones: [
             { id: 'X1', pts: '235,230 365,230 365,345 235,345', fill: '#0ea5e9' },
@@ -1674,7 +2030,7 @@
             { id: 'X5', pts: '300,60 460,60 460,195 300,195', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 300, cy: 310, rx: 35, ry: 22, label: '高壓逼迫' }
+            { type: 'ellipse', cx: 300, cy: 310, rx: 38, ry: 24, label: '高壓逼迫' }
           ],
           explain: {
             state: '進攻方試圖在弧頂發動擋拆（O4 上提掩護 O1）。',
@@ -1700,8 +2056,8 @@
             { id: 'X1', pts: '230,215 370,215 370,335 230,335', fill: '#0ea5e9' }
           ],
           threats: [
-            { type: 'ellipse', cx: 232, cy: 134, rx: 32, ry: 26, label: '低位單打' },
-            { type: 'ellipse', cx: 370, cy: 118, rx: 32, ry: 26, label: '弱側籃板' }
+            { type: 'ellipse', cx: 232, cy: 134, rx: 35, ry: 27, label: '低位單打' },
+            { type: 'ellipse', cx: 370, cy: 118, rx: 35, ry: 27, label: '弱側籃板' }
           ],
           explain: {
             state: '球成功塞入左低位 O4，雙塔內線同時在禁區卡位。',
@@ -1760,7 +2116,7 @@
             O1: [478, 260], O2: [300, 336], O3: [128, 272], O4: [108, 108], O5: [494, 108]
           },
           defense: {
-            X1: [452, 268], X2: [236, 246], X3: [364, 246], X4: [236, 122], X5: [364, 122]
+            X1: [446, 269], X2: [236, 246], X3: [364, 246], X4: [236, 122], X5: [364, 122]
           },
           zones: [
             { id: 'X2', pts: '140,190 298,190 298,315 140,315', fill: '#3b82f6' },
@@ -1769,8 +2125,8 @@
             { id: 'X5', pts: '302,60 475,60 475,188 302,188', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 300, cy: 336, rx: 32, ry: 20, label: '角色球員控球' },
-            { type: 'ellipse', cx: 108, cy: 108, rx: 30, ry: 24, label: '弱側底角' }
+            { type: 'ellipse', cx: 300, cy: 336, rx: 40, ry: 22, label: '角色球員控球' },
+            { type: 'ellipse', cx: 108, cy: 108, rx: 34, ry: 26, label: '弱側底角' }
           ],
           explain: {
             state: '對方王牌射手 O1（星號徽章）位於右翼，由 X1 專責貼身盯人（金色發光環＋盯字徽章）。',
@@ -1786,7 +2142,7 @@
             O1: [426, 200], O2: [300, 336], O3: [128, 272], O4: [248, 148], O5: [364, 178]
           },
           defense: {
-            X1: [404, 214], X2: [236, 246], X3: [358, 248], X4: [232, 118], X5: [358, 116]
+            X1: [396, 217], X2: [236, 246], X3: [358, 248], X4: [232, 118], X5: [358, 116]
           },
           zones: [
             { id: 'X2', pts: '140,190 298,190 298,315 140,315', fill: '#3b82f6' },
@@ -1795,7 +2151,7 @@
             { id: 'X5', pts: '302,60 475,60 475,188 302,188', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 364, cy: 178, rx: 32, ry: 22, label: '掩護牆' }
+            { type: 'ellipse', cx: 364, cy: 178, rx: 35, ry: 23, label: '掩護牆' }
           ],
           explain: {
             state: '進攻方啟動無球掩護：O5 上提掩護，王牌 O1 準備切向右側空位。',
@@ -1811,7 +2167,7 @@
             O1: [502, 112], O2: [300, 336], O3: [128, 272], O4: [248, 148], O5: [406, 198]
           },
           defense: {
-            X1: [478, 120], X2: [236, 246], X3: [368, 248], X4: [232, 118], X5: [364, 116]
+            X1: [470, 124], X2: [236, 246], X3: [368, 248], X4: [232, 118], X5: [364, 116]
           },
           zones: [
             { id: 'X2', pts: '140,190 298,190 298,315 140,315', fill: '#3b82f6' },
@@ -1820,7 +2176,7 @@
             { id: 'X5', pts: '302,60 475,60 475,188 302,188', fill: '#1e40af' }
           ],
           threats: [
-            { type: 'ellipse', cx: 502, cy: 112, rx: 32, ry: 25, label: '底角追纏' }
+            { type: 'ellipse', cx: 502, cy: 112, rx: 35, ry: 26, label: '底角追纏' }
           ],
           explain: {
             state: '王牌 O1 繞過掩護切向右底角，企圖甩開追防者。',
@@ -1836,7 +2192,7 @@
             O1: [110, 108], O2: [300, 336], O3: [472, 266], O4: [250, 134], O5: [488, 104]
           },
           defense: {
-            X1: [134, 118], X2: [302, 232], X3: [414, 248], X4: [262, 112], X5: [396, 120]
+            X1: [142, 120], X2: [302, 232], X3: [414, 248], X4: [262, 112], X5: [396, 120]
           },
           zones: [
             { id: 'X3', pts: '345,190 510,190 510,320 345,320', fill: '#2563eb' },
@@ -1845,8 +2201,8 @@
             { id: 'X4', pts: '175,55 345,55 345,175 175,175', fill: '#1d4ed8' }
           ],
           threats: [
-            { type: 'ellipse', cx: 488, cy: 104, rx: 32, ry: 25, label: '右底角空檔' },
-            { type: 'ellipse', cx: 300, cy: 336, rx: 34, ry: 20, label: '弧頂空檔' }
+            { type: 'ellipse', cx: 488, cy: 104, rx: 35, ry: 27, label: '右底角空檔' },
+            { type: 'ellipse', cx: 300, cy: 336, rx: 38, ry: 22, label: '弧頂空檔' }
           ],
           explain: {
             state: '角色球員 O3 在右翼持球，王牌 O1 則拉到最遠的左底角休息牽制。',
@@ -1862,7 +2218,7 @@
             O1: [76, 268], O2: [300, 336], O3: [480, 260], O4: [368, 152], O5: [506, 98]
           },
           defense: {
-            X1: [102, 262], X2: [288, 240], X3: [426, 242], X4: [292, 114], X5: [428, 108]
+            X1: [108, 260], X2: [288, 240], X3: [426, 242], X4: [292, 114], X5: [428, 108]
           },
           zones: [
             { id: 'X3', pts: '360,190 520,190 520,315 360,315', fill: '#2563eb' },
@@ -1871,8 +2227,8 @@
             { id: 'X4', pts: '205,55 375,55 375,180 205,180', fill: '#1d4ed8' }
           ],
           threats: [
-            { type: 'ellipse', cx: 506, cy: 98, rx: 32, ry: 25, label: '4 打 4 底角' },
-            { type: 'ellipse', cx: 300, cy: 336, rx: 36, ry: 22, label: '頂弧空檔' }
+            { type: 'ellipse', cx: 506, cy: 98, rx: 38, ry: 27, label: '4 打 4 底角' },
+            { type: 'ellipse', cx: 300, cy: 336, rx: 38, ry: 23, label: '頂弧空檔' }
           ],
           explain: {
             state: '進攻方利用王牌 O1 遠離戰圈拉走 X1，右側形成純粹的 4 打 4 超載。',
@@ -1953,7 +2309,7 @@
   let currentDef = '212';
   let currentScn = 0;
   let prevDefense = null;
-  let selectedPlayer = null; // e.g. 'X1', 'O1'
+  let selectedPlayer = null;
   let autoTimer = null;
   let isSandbox = false;
   let quizAnswers = {};
@@ -1964,8 +2320,13 @@
   let liveBallOwner = 'O1';
   let liveBallPos = [300, 328];
 
+  // 單一全域拖曳狀態（取代原本 11 個全域監聽器）
+  let activeDrag = null; // { targetId, node, startX, startY, moved, pointerId }
+  const TAP_MOVE_THRESHOLD = 6; // px
+
   const els = {
     svg: document.getElementById('courtSvg'),
+    courtWrap: document.getElementById('courtWrap'),
     layerZones: document.getElementById('layerZones'),
     layerThreats: document.getElementById('layerThreats'),
     layerSideLine: document.getElementById('layerSideLine'),
@@ -2018,20 +2379,47 @@
     return res;
   }
 
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
+
+  function scrollChipIntoView(container, activeEl) {
+    if (!container || !activeEl) return;
+    if (container.scrollWidth <= container.clientWidth) return;
+    const cRect = container.getBoundingClientRect();
+    const eRect = activeEl.getBoundingClientRect();
+    const offset = (eRect.left - cRect.left) - (cRect.width / 2 - eRect.width / 2);
+    container.scrollBy({ left: offset, behavior: 'smooth' });
+  }
+
+  function syncPillClass(chk) {
+    const pill = chk.closest('.layer-pill');
+    if (pill) pill.classList.toggle('checked', chk.checked);
+  }
+
+  function syncSandboxUI() {
+    els.sandboxBanner.classList.toggle('show', isSandbox);
+    els.courtWrap.classList.toggle('sandbox-active', isSandbox);
+    syncPillClass(els.chkSandbox);
+    if (isSandbox) stopAutoPlay();
+  }
+
   /* =========================================================
      4. 初始化與切換邏輯
      ========================================================= */
   function initTabs() {
+    const tabBar = document.querySelector('.tab-bar');
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.def;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
         if (target === 'compare') {
           document.getElementById('compareSection').scrollIntoView({ behavior: 'smooth' });
           return;
         }
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        scrollChipIntoView(tabBar, btn);
+
         stopAutoPlay();
         selectedPlayer = null;
         currentDef = target;
@@ -2059,6 +2447,9 @@
     def.scenarios.forEach((scn, idx) => {
       const b = document.createElement('button');
       b.className = 'scn-btn' + (idx === currentScn ? ' active' : '');
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', idx === currentScn ? 'true' : 'false');
       b.textContent = scn.label;
       b.addEventListener('click', () => {
         stopAutoPlay();
@@ -2098,11 +2489,16 @@
         <p><strong>站位基準：</strong>${r.base}</p>
         <p><strong>眼睛看哪：</strong>${r.look}</p>
         <p><strong>溝通暗號：</strong>${r.shout}</p>
+        <button type="button" class="jump-court-btn">↑ 回到上方球場查看高亮位置</button>
       </div>
     `).join('');
 
     els.roleList.querySelectorAll('.role-item').forEach(el => {
-      el.addEventListener('click', () => {
+      el.addEventListener('click', (evt) => {
+        if (evt.target.closest('.jump-court-btn')) {
+          document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
         selectPlayer(el.dataset.role);
       });
     });
@@ -2128,9 +2524,14 @@
     currentScn = idx;
     const scn = def.scenarios[idx];
 
-    document.querySelectorAll('.scn-btn').forEach((b, i) => {
-      b.classList.toggle('active', i === currentScn);
+    let activeBtn = null;
+    els.scenarioStrip.querySelectorAll('.scn-btn').forEach((b, i) => {
+      const isAct = i === currentScn;
+      b.classList.toggle('active', isAct);
+      b.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      if (isAct) activeBtn = b;
     });
+    scrollChipIntoView(els.scenarioStrip, activeBtn);
 
     liveOffense = clonePosMap(scn.offense);
     liveDefense = clonePosMap(scn.defense);
@@ -2164,10 +2565,10 @@
         const poly = createSvgEl('polygon', {
           points: z.pts,
           fill: z.fill,
-          'fill-opacity': isSel ? '0.42' : '0.18',
+          'fill-opacity': isSel ? '0.44' : '0.18',
           stroke: isSel ? '#fde047' : z.fill,
-          'stroke-width': isSel ? '2.5' : '1.4',
-          'stroke-opacity': isSel ? '0.95' : '0.5',
+          'stroke-width': isSel ? '2.8' : '1.4',
+          'stroke-opacity': isSel ? '0.96' : '0.52',
           class: 'zone-poly'
         });
         els.layerZones.appendChild(poly);
@@ -2180,18 +2581,18 @@
       scn.threats.forEach(t => {
         const e = createSvgEl('ellipse', {
           cx: t.cx, cy: t.cy, rx: t.rx, ry: t.ry,
-          fill: '#ef4444', stroke: '#fca5a5', 'stroke-width': '1.8',
+          fill: '#ef4444', stroke: '#fca5a5', 'stroke-width': '1.9',
           'stroke-dasharray': '5 4',
           class: 'threat-pulse'
         });
         els.layerThreats.appendChild(e);
         const lbl = createSvgEl('text', {
-          x: t.cx, y: t.cy + 4,
+          x: t.cx, y: t.cy + 4.5,
           'text-anchor': 'middle',
           fill: '#fef2f2',
-          'font-size': '10',
+          'font-size': '12.5',
           'font-weight': '800',
-          filter: 'url(#softShadow)'
+          class: 'threat-label-text'
         });
         lbl.textContent = t.label;
         els.layerThreats.appendChild(lbl);
@@ -2218,19 +2619,19 @@
         const isChaser = currentDef === 'box1' && id === 'X1';
         const line = createSvgEl('line', {
           x1: from[0], y1: from[1],
-          x2: to[0] - (dx / dist) * 18,
-          y2: to[1] - (dy / dist) * 18,
+          x2: to[0] - (dx / dist) * 20,
+          y2: to[1] - (dy / dist) * 20,
           stroke: isChaser ? '#f59e0b' : '#38bdf8',
-          'stroke-width': '2.4',
+          'stroke-width': '2.6',
           'stroke-dasharray': '6 4',
           'marker-end': isChaser ? 'url(#arrowGold)' : 'url(#arrowBlue)',
-          opacity: '0.88'
+          opacity: '0.9'
         });
         els.layerTrails.appendChild(line);
       });
     }
 
-    // 6. 進攻球員 O1–O5
+    // 6. 球員節點
     ensurePlayerNodes();
     updateAllTransforms();
   }
@@ -2242,29 +2643,34 @@
           class: 'player-node',
           id: 'node_' + id,
           'data-id': id,
+          tabindex: '0',
+          role: 'button',
+          'aria-label': '進攻球員 ' + id,
           filter: 'url(#softShadow)'
         });
-        const hit = createSvgEl('circle', { class: 'hit-ring', r: '21', fill: '#f97316', opacity: '0' });
-        const body = createSvgEl('circle', { r: '15.5', fill: '#ea580c', stroke: '#fff7ed', 'stroke-width': '2.2' });
+        const touchTarget = createSvgEl('circle', { r: '25', fill: 'transparent', 'pointer-events': 'all' });
+        const hit = createSvgEl('circle', { class: 'hit-ring', r: '23', fill: '#f97316', opacity: '0' });
+        const body = createSvgEl('circle', { r: '17', fill: '#ea580c', stroke: '#fff7ed', 'stroke-width': '2.3' });
         const txt = createSvgEl('text', {
-          y: '4.5', 'text-anchor': 'middle', fill: '#fff', 'font-size': '11.5', 'font-weight': '800'
+          y: '5', 'text-anchor': 'middle', fill: '#fff', 'font-size': '13.5', 'font-weight': '800'
         });
         txt.textContent = id;
 
         // 王牌星號徽章 (僅 O1 在 Box-and-One 顯示)
-        const star = createSvgEl('g', { id: 'star_' + id, transform: 'translate(13,-13)', style: 'display:none;' });
-        star.appendChild(createSvgEl('circle', { r: '8', fill: '#f59e0b', stroke: '#fff', 'stroke-width': '1.2' }));
-        const stTxt = createSvgEl('text', { y: '3.5', 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '10', 'font-weight': '900' });
+        const star = createSvgEl('g', { id: 'star_' + id, transform: 'translate(14,-14)', style: 'display:none;' });
+        star.appendChild(createSvgEl('circle', { r: '9', fill: '#f59e0b', stroke: '#fff', 'stroke-width': '1.4' }));
+        const stTxt = createSvgEl('text', { y: '3.8', 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '11', 'font-weight': '900' });
         stTxt.textContent = '★';
         star.appendChild(stTxt);
 
+        g.appendChild(touchTarget);
         g.appendChild(hit);
         g.appendChild(body);
         g.appendChild(txt);
         g.appendChild(star);
         els.layerOffense.appendChild(g);
 
-        attachPlayerInteractions(g, id);
+        bindNodeKeyboard(g, id);
       });
     }
 
@@ -2274,28 +2680,33 @@
           class: 'player-node',
           id: 'node_' + id,
           'data-id': id,
+          tabindex: '0',
+          role: 'button',
+          'aria-label': '防守球員 ' + id,
           filter: 'url(#softShadow)'
         });
-        const hit = createSvgEl('circle', { class: 'hit-ring', r: '22', fill: '#38bdf8', opacity: '0' });
+        const touchTarget = createSvgEl('circle', { r: '25', fill: 'transparent', 'pointer-events': 'all' });
+        const hit = createSvgEl('circle', { class: 'hit-ring', r: '23.5', fill: '#38bdf8', opacity: '0' });
         const chaserRing = createSvgEl('circle', {
-          id: 'chaserRing_' + id, r: '21', fill: 'none', stroke: '#f59e0b',
+          id: 'chaserRing_' + id, r: '22', fill: 'none', stroke: '#f59e0b',
           'stroke-width': '3.2', class: 'chaser-ring', style: 'display:none;'
         });
         const body = createSvgEl('circle', {
-          id: 'body_' + id, r: '15.5', fill: '#2563eb', stroke: '#eff6ff', 'stroke-width': '2.2'
+          id: 'body_' + id, r: '17', fill: '#2563eb', stroke: '#eff6ff', 'stroke-width': '2.3'
         });
         const txt = createSvgEl('text', {
-          y: '4.5', 'text-anchor': 'middle', fill: '#fff', 'font-size': '11.5', 'font-weight': '800'
+          y: '5', 'text-anchor': 'middle', fill: '#fff', 'font-size': '13.5', 'font-weight': '800'
         });
         txt.textContent = id;
 
         // 盯人徽章 (僅 X1 在 Box-and-One 顯示)
-        const tag = createSvgEl('g', { id: 'tag_' + id, transform: 'translate(14,-14)', style: 'display:none;' });
-        tag.appendChild(createSvgEl('circle', { r: '8.5', fill: '#f59e0b', stroke: '#fff', 'stroke-width': '1.2' }));
-        const tgTxt = createSvgEl('text', { y: '3.2', 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '9', 'font-weight': '900' });
+        const tag = createSvgEl('g', { id: 'tag_' + id, transform: 'translate(-14,-14)', style: 'display:none;' });
+        tag.appendChild(createSvgEl('circle', { r: '9.5', fill: '#f59e0b', stroke: '#fff', 'stroke-width': '1.4' }));
+        const tgTxt = createSvgEl('text', { y: '3.8', 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '10.5', 'font-weight': '900' });
         tgTxt.textContent = '盯';
         tag.appendChild(tgTxt);
 
+        g.appendChild(touchTarget);
         g.appendChild(hit);
         g.appendChild(chaserRing);
         g.appendChild(body);
@@ -2303,9 +2714,18 @@
         g.appendChild(tag);
         els.layerDefense.appendChild(g);
 
-        attachPlayerInteractions(g, id);
+        bindNodeKeyboard(g, id);
       });
     }
+  }
+
+  function bindNodeKeyboard(g, id) {
+    g.addEventListener('keydown', (evt) => {
+      if (evt.key === 'Enter' || evt.key === ' ') {
+        evt.preventDefault();
+        handlePlayerTap(id);
+      }
+    });
   }
 
   function updateAllTransforms() {
@@ -2316,7 +2736,15 @@
         g.classList.toggle('selected', selectedPlayer === id);
       }
       const star = document.getElementById('star_' + id);
-      if (star) star.style.display = (currentDef === 'box1' && id === 'O1') ? 'block' : 'none';
+      if (star) {
+        const showStar = (currentDef === 'box1' && id === 'O1');
+        star.style.display = showStar ? 'block' : 'none';
+        if (showStar && liveDefense.X1) {
+          // 徽章自動避開 Chaser X1 方向
+          const ox = liveDefense.X1[0] > liveOffense[id][0] ? -14 : 14;
+          star.setAttribute('transform', `translate(${ox}, -14)`);
+        }
+      }
     });
 
     Object.keys(liveDefense).forEach(id => {
@@ -2331,11 +2759,19 @@
       const tg = document.getElementById('tag_' + id);
       if (body) body.setAttribute('fill', isChaser ? '#b45309' : '#2563eb');
       if (cr) cr.style.display = isChaser ? 'block' : 'none';
-      if (tg) tg.style.display = isChaser ? 'block' : 'none';
+      if (tg) {
+        tg.style.display = isChaser ? 'block' : 'none';
+        if (isChaser && liveOffense.O1) {
+          const tx = liveOffense.O1[0] > liveDefense[id][0] ? -14 : 14;
+          tg.setAttribute('transform', `translate(${tx}, -14)`);
+        }
+      }
     });
 
-    // 籃球位置
-    els.ballGroup.style.transform = `translate(${liveBallPos[0] + 10}px, ${liveBallPos[1] - 10}px)`;
+    // 籃球位置：略偏移避免遮蓋持球者編號，並確保不超出畫面
+    const bx = clamp(liveBallPos[0] + 13, 46, 554);
+    const by = clamp(liveBallPos[1] - 13, 46, 514);
+    els.ballGroup.style.transform = `translate(${bx}px, ${by}px)`;
     updateSideLine();
   }
 
@@ -2345,32 +2781,41 @@
       return;
     }
     els.layerSideLine.style.display = 'block';
-    const ballX = liveBallPos[0];
-    const ballLeft = ballX <= 300;
+    const ballLeft = liveBallPos[0] <= 300;
     els.sideSplitLine.setAttribute('x1', '300');
     els.sideSplitLine.setAttribute('x2', '300');
 
     if (ballLeft) {
-      els.strongTagBg.setAttribute('x', '110');
-      els.strongTagText.setAttribute('x', '168');
-      els.weakTagBg.setAttribute('x', '374');
-      els.weakTagText.setAttribute('x', '432');
+      els.strongTagBg.setAttribute('x', '92');
+      els.strongTagText.setAttribute('x', '160');
+      els.weakTagBg.setAttribute('x', '372');
+      els.weakTagText.setAttribute('x', '440');
     } else {
-      els.strongTagBg.setAttribute('x', '374');
-      els.strongTagText.setAttribute('x', '432');
-      els.weakTagBg.setAttribute('x', '110');
-      els.weakTagText.setAttribute('x', '168');
+      els.strongTagBg.setAttribute('x', '372');
+      els.strongTagText.setAttribute('x', '440');
+      els.weakTagBg.setAttribute('x', '92');
+      els.weakTagText.setAttribute('x', '160');
     }
   }
 
   /* =========================================================
-     6. 點擊檢視責任 + 自由拖曳沙盤 + 自動聯防跟隨
+     6. 統一指標事件（Pointer Events）：解決 11 個監聽器與 Tap/Drag 衝突
      ========================================================= */
   function selectPlayer(id) {
     selectedPlayer = (selectedPlayer === id) ? null : id;
     updateSelectedCard();
     drawCourtElements(DEFENSES[currentDef].scenarios[currentScn]);
     renderInfoPanel();
+  }
+
+  function handlePlayerTap(id) {
+    selectPlayer(id);
+    // 若點擊進攻球員，在非沙盤狀態下順手模擬傳球給該位置
+    if (!isSandbox && id.startsWith('O') && liveOffense[id]) {
+      liveBallOwner = id;
+      liveBallPos = [liveOffense[id][0], liveOffense[id][1]];
+      updateAllTransforms();
+    }
   }
 
   function updateSelectedCard() {
@@ -2386,130 +2831,127 @@
 
     if (isOff) {
       els.selectedPlayerCard.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <strong style="color:#fdba74;font-size:0.86rem;">進攻球員 ${selectedPlayer}${currentDef === 'box1' && selectedPlayer === 'O1' ? '（★ 王牌得分手）' : ''}</strong>
-          <button onclick="window._closeSel()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:0.85rem;">✕</button>
+        <div class="sel-card-head">
+          <strong style="color:#fdba74;font-size:0.88rem;">進攻球員 ${selectedPlayer}${currentDef === 'box1' && selectedPlayer === 'O1' ? '（★ 王牌得分手）' : ''}</strong>
+          <button type="button" class="sel-close-btn" id="btnCloseSel" aria-label="關閉球員詳解">✕</button>
         </div>
-        <div style="font-size:0.8rem;color:#e2e8f0;">
-          點擊非沙盤模式時可將球傳給此球員（目前持球者：<b>${liveBallOwner}</b>）；開啟「自由拖曳沙盤」後可隨意拖動位置測試無球掩護與空切。
+        <div style="font-size:0.82rem;color:#e2e8f0;">
+          非沙盤模式時點擊可將球傳給此球員（目前持球者：<b>${liveBallOwner}</b>）；開啟「自由拖曳沙盤」後可隨意拖動位置測試無球掩護與空切。
         </div>
       `;
     } else {
       const role = def.roles.find(r => r.id === selectedPlayer) || { title: selectedPlayer, base: '-', look: '-', shout: '-' };
       els.selectedPlayerCard.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <strong style="color:${role.isChaser ? '#fcd34d' : '#7dd3fc'};font-size:0.86rem;">${role.title}</strong>
-          <button onclick="window._closeSel()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:0.85rem;">✕</button>
+        <div class="sel-card-head">
+          <strong style="color:${role.isChaser ? '#fcd34d' : '#7dd3fc'};font-size:0.88rem;">${role.title}</strong>
+          <button type="button" class="sel-close-btn" id="btnCloseSel" aria-label="關閉球員詳解">✕</button>
         </div>
-        <div style="font-size:0.79rem;color:#e2e8f0;">
+        <div style="font-size:0.82rem;color:#e2e8f0;line-height:1.5;">
           <b>站位基準：</b>${role.base}｜<b>眼睛看哪：</b>${role.look}<br/>
           <b>口令喊話：</b><span style="color:#fde68a;">${role.shout}</span>
         </div>
       `;
     }
-  }
-  window._closeSel = () => { selectedPlayer = null; updateSelectedCard(); drawCourtElements(DEFENSES[currentDef].scenarios[currentScn]); renderInfoPanel(); };
 
-  function getSvgPoint(evt) {
+    const closeBtn = document.getElementById('btnCloseSel');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => {
+        selectedPlayer = null;
+        updateSelectedCard();
+        drawCourtElements(DEFENSES[currentDef].scenarios[currentScn]);
+        renderInfoPanel();
+      });
+    }
+  }
+
+  function getSvgPointFromClient(clientX, clientY) {
+    const ctm = els.svg.getScreenCTM();
+    if (!ctm) return [300, 280];
     const pt = els.svg.createSVGPoint();
-    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
-    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
     pt.x = clientX;
     pt.y = clientY;
-    const res = pt.matrixTransform(els.svg.getScreenCTM().inverse());
+    const res = pt.matrixTransform(ctm.inverse());
     return [
-      Math.max(58, Math.min(542, res.x)),
-      Math.max(58, Math.min(505, res.y))
+      clamp(res.x, 58, 542),
+      clamp(res.y, 58, 504)
     ];
   }
 
-  function attachPlayerInteractions(g, id) {
-    let dragging = false;
-    let moved = false;
+  function initCourtPointerController() {
+    els.svg.addEventListener('pointerdown', (evt) => {
+      if (evt.button !== undefined && evt.button !== 0 && evt.pointerType === 'mouse') return;
 
-    const onDown = (evt) => {
-      if (!isSandbox) return;
-      dragging = true;
-      moved = false;
-      g.classList.add('dragging');
-      evt.preventDefault();
-    };
+      const ballEl = evt.target.closest('#ballGroup');
+      const playerEl = evt.target.closest('.player-node');
+      if (!ballEl && !playerEl) return;
 
-    const onMove = (evt) => {
-      if (!dragging || !isSandbox) return;
-      moved = true;
-      const [x, y] = getSvgPoint(evt);
-      if (id.startsWith('O')) {
+      const targetId = ballEl ? 'BALL' : playerEl.dataset.id;
+      const node = ballEl || playerEl;
+
+      activeDrag = {
+        targetId,
+        node,
+        pointerId: evt.pointerId,
+        startX: evt.clientX,
+        startY: evt.clientY,
+        moved: false
+      };
+
+      if (isSandbox) {
+        try { node.setPointerCapture(evt.pointerId); } catch (_) {}
+      }
+    });
+
+    window.addEventListener('pointermove', (evt) => {
+      if (!activeDrag || evt.pointerId !== activeDrag.pointerId) return;
+
+      const dist = Math.hypot(evt.clientX - activeDrag.startX, evt.clientY - activeDrag.startY);
+      if (!activeDrag.moved && dist > TAP_MOVE_THRESHOLD) {
+        activeDrag.moved = true;
+        if (isSandbox) {
+          activeDrag.node.classList.add('dragging');
+        }
+      }
+
+      if (!isSandbox || !activeDrag.moved) return;
+
+      const [x, y] = getSvgPointFromClient(evt.clientX, evt.clientY);
+      const id = activeDrag.targetId;
+
+      if (id === 'BALL') {
+        liveBallPos = [x, y];
+        if (els.chkAutoFollow.checked) applyAutoZoneFollow(x, y);
+      } else if (id.startsWith('O')) {
         liveOffense[id] = [x, y];
         if (liveBallOwner === id) {
           liveBallPos = [x, y];
           if (els.chkAutoFollow.checked) applyAutoZoneFollow(x, y);
         }
         if (currentDef === 'box1' && id === 'O1' && els.chkAutoFollow.checked) {
-          // Chaser X1 緊跟王牌 O1
-          liveDefense.X1 = [x + (x > 300 ? -24 : 24), Math.max(66, y + 6)];
+          liveDefense.X1 = [clamp(x + (x > 300 ? -30 : 30), 62, 538), clamp(y + 8, 64, 494)];
         }
       } else {
         liveDefense[id] = [x, y];
       }
+
       updateAllTransforms();
-    };
+    }, { passive: true });
 
-    const onUp = () => {
-      if (dragging) {
-        dragging = false;
-        g.classList.remove('dragging');
+    function finishPointer(evt) {
+      if (!activeDrag || evt.pointerId !== activeDrag.pointerId) return;
+      const { targetId, node, moved } = activeDrag;
+      node.classList.remove('dragging');
+      activeDrag = null;
+
+      // 未超過拖曳門檻 -> 視為點擊（Tap），在沙盤與非沙盤模式皆可正常觸發！
+      if (!moved && targetId !== 'BALL') {
+        handlePlayerTap(targetId);
       }
-    };
+    }
 
-    g.addEventListener('mousedown', onDown);
-    g.addEventListener('touchstart', onDown, { passive: false });
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('touchmove', onMove, { passive: false });
-    window.addEventListener('mouseup', onUp);
-    window.addEventListener('touchend', onUp);
-
-    g.addEventListener('click', (evt) => {
-      if (moved) return;
-      evt.stopPropagation();
-      selectPlayer(id);
-      // 若點擊進攻球員，在非沙盤狀態下順手模擬傳球給該位置
-      if (!isSandbox && id.startsWith('O')) {
-        liveBallOwner = id;
-        liveBallPos = [liveOffense[id][0], liveOffense[id][1]];
-        updateAllTransforms();
-      }
-    });
+    window.addEventListener('pointerup', finishPointer);
+    window.addEventListener('pointercancel', finishPointer);
   }
-
-  // 籃球單獨拖曳
-  (function initBallDrag() {
-    let dragging = false;
-    const onDown = (e) => {
-      if (!isSandbox) return;
-      dragging = true;
-      els.ballGroup.classList.add('dragging');
-      e.preventDefault();
-    };
-    const onMove = (e) => {
-      if (!dragging || !isSandbox) return;
-      const [x, y] = getSvgPoint(e);
-      liveBallPos = [x, y];
-      if (els.chkAutoFollow.checked) applyAutoZoneFollow(x, y);
-      updateAllTransforms();
-    };
-    const onUp = () => {
-      if (!dragging) return;
-      dragging = false;
-      els.ballGroup.classList.remove('dragging');
-    };
-    els.ballGroup.addEventListener('mousedown', onDown);
-    els.ballGroup.addEventListener('touchstart', onDown, { passive: false });
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('touchmove', onMove, { passive: false });
-    window.addEventListener('mouseup', onUp);
-    window.addEventListener('touchend', onUp);
-  })();
 
   // 沙盤：依據籃球座標 (bx, by) 幾何動態輪轉防守者
   function applyAutoZoneFollow(bx, by) {
@@ -2536,14 +2978,13 @@
       liveDefense.X5 = [clamp(372 + dx * 95, 280, 520), clamp(120 + Math.min(0, dy) * 20, 88, 165)];
     } else if (currentDef === 'box1') {
       const o1 = liveOffense.O1 || [478, 260];
-      liveDefense.X1 = [clamp(o1[0] + (o1[0] > 300 ? -24 : 24), 66, 534), clamp(o1[1] + 6, 66, 480)];
+      liveDefense.X1 = [clamp(o1[0] + (o1[0] > 300 ? -30 : 30), 62, 538), clamp(o1[1] + 8, 64, 494)];
       liveDefense.X2 = [clamp(236 + dx * 55, 130, 310), clamp(246 + dy * 18, 195, 275)];
       liveDefense.X3 = [clamp(364 + dx * 55, 290, 470), clamp(246 + dy * 18, 195, 275)];
-      liveDefense.X4 = [clamp(236 + dx * 58, 130, 310), clamp(122, 95, 155)];
-      liveDefense.X5 = [clamp(364 + dx * 58, 290, 470), clamp(122, 95, 155)];
+      liveDefense.X4 = [clamp(236 + dx * 58, 130, 310), 122];
+      liveDefense.X5 = [clamp(364 + dx * 58, 290, 470), 122];
     }
   }
-  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
   /* =========================================================
      7. 播放控制與圖層開關
@@ -2590,13 +3031,16 @@
   });
 
   [els.chkZones, els.chkTrails, els.chkThreats, els.chkSideLine, els.chkLabels].forEach(chk => {
-    chk.addEventListener('change', () => drawCourtElements(DEFENSES[currentDef].scenarios[currentScn]));
+    syncPillClass(chk);
+    chk.addEventListener('change', () => {
+      syncPillClass(chk);
+      drawCourtElements(DEFENSES[currentDef].scenarios[currentScn]);
+    });
   });
 
   els.chkSandbox.addEventListener('change', () => {
     isSandbox = els.chkSandbox.checked;
-    els.sandboxBanner.classList.toggle('show', isSandbox);
-    if (isSandbox) stopAutoPlay();
+    syncSandboxUI();
   });
 
   /* =========================================================
@@ -2608,12 +3052,12 @@
         <div class="q-title">${item.q}</div>
         <div class="q-opts">
           ${item.opts.map((opt, oi) => `
-            <button class="q-opt" data-qi="${qi}" data-oi="${oi}">${String.fromCharCode(65 + oi)}. ${opt}</button>
+            <button type="button" class="q-opt" data-qi="${qi}" data-oi="${oi}">${String.fromCharCode(65 + oi)}. ${opt}</button>
           `).join('')}
         </div>
         <div class="q-feedback" id="qFb_${qi}">
           <div>${item.explain}</div>
-          <button class="demo-link-btn" data-def="${item.demo.def}" data-scn="${item.demo.scn}">▶ 在戰術板上示範這題</button>
+          <button type="button" class="demo-link-btn" data-def="${item.demo.def}" data-scn="${item.demo.scn}">▶ 在戰術板上示範這題</button>
         </div>
       </div>
     `).join('');
@@ -2642,12 +3086,21 @@
         const d = btn.dataset.def;
         const s = Number(btn.dataset.scn);
         stopAutoPlay();
+        // 示範時自動關閉沙盤模式，確保動畫流暢並恢復球場區正常滑動
+        isSandbox = false;
+        els.chkSandbox.checked = false;
+        syncSandboxUI();
+
         currentDef = d;
         currentScn = s;
         prevDefense = null;
+        let activeTab = null;
         document.querySelectorAll('.tab-btn').forEach(tb => {
-          tb.classList.toggle('active', tb.dataset.def === d);
+          const isAct = tb.dataset.def === d;
+          tb.classList.toggle('active', isAct);
+          if (isAct) activeTab = tb;
         });
+        scrollChipIntoView(document.querySelector('.tab-bar'), activeTab);
         renderAll(true);
         document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth' });
       });
@@ -2672,6 +3125,8 @@
 
   /* 啟動 */
   initTabs();
+  initCourtPointerController();
+  syncSandboxUI();
   renderAll(true);
   renderQuiz();
 })();
