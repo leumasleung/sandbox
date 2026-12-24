@@ -1,0 +1,2680 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>籃球聯防互動戰術室：2-1-2、2-3、3-2 與 Box-and-One</title>
+<style>
+  :root {
+    --bg-main: #0f172a;
+    --bg-panel: #1e293b;
+    --bg-panel-alt: #162032;
+    --bg-card: #0b1220;
+    --border: #334155;
+    --border-light: #475569;
+    --text-main: #f8fafc;
+    --text-sub: #cbd5e1;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --offense: #f97316;
+    --offense-glow: rgba(249, 115, 22, 0.55);
+    --defense: #2563eb;
+    --chaser: #f59e0b;
+    --danger: #ef4444;
+    --success: #10b981;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at 15% 0%, #172554 0%, #0f172a 42%, #090d16 100%);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* 頂部標題列 */
+  .app-header {
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .header-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4);
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #fff;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  /* 頂部陣型分頁 */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-panel);
+    color: var(--text-sub);
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn:hover {
+    border-color: var(--accent);
+    color: #fff;
+    background: #24334d;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: #60a5fa;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+  }
+  .tab-btn.compare-tab.active {
+    background: linear-gradient(135deg, #d97706, #ea580c);
+    border-color: #fbbf24;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.4);
+  }
+
+  /* 主容器 */
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 18px;
+  }
+
+  /* 戰術室雙欄佈局 */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .panel-head {
+    padding: 12px 16px;
+    background: var(--bg-panel-alt);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .panel-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .badge.warn {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+    border-color: rgba(245, 158, 11, 0.4);
+  }
+  .badge.danger {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.4);
+  }
+  .badge.success {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+
+  /* 情境列 */
+  .scenario-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 14px;
+    background: rgba(11, 18, 32, 0.65);
+    border-bottom: 1px solid var(--border);
+  }
+  .scn-btn {
+    flex: 1 1 auto;
+    min-width: 112px;
+    border: 1px solid var(--border);
+    background: #131f33;
+    color: var(--text-sub);
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: center;
+  }
+  .scn-btn:hover {
+    border-color: #60a5fa;
+    color: #fff;
+  }
+  .scn-btn.active {
+    background: linear-gradient(135deg, #1d4ed8, #0284c7);
+    border-color: #7dd3fc;
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(2, 132, 199, 0.35);
+  }
+
+  /* SVG 球場容器 */
+  .court-wrap {
+    position: relative;
+    padding: 12px;
+    background: #0a101d;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    touch-action: none;
+  }
+  #courtSvg {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* 球員動畫 */
+  .player-node {
+    transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+  .player-node.dragging {
+    transition: none !important;
+    cursor: grabbing;
+  }
+  .player-node .hit-ring {
+    transition: opacity 0.2s ease, r 0.2s ease;
+  }
+  .player-node:hover .hit-ring {
+    opacity: 0.45;
+  }
+  .player-node.selected .hit-ring {
+    opacity: 0.9;
+    stroke: #facc15;
+    stroke-width: 3.5;
+  }
+  .ball-group {
+    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: grab;
+  }
+  .ball-group.dragging {
+    transition: none !important;
+    cursor: grabbing;
+  }
+  .zone-poly {
+    transition: all 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .threat-pulse {
+    animation: pulseThreat 2s ease-in-out infinite;
+  }
+  @keyframes pulseThreat {
+    0%, 100% { fill-opacity: 0.18; stroke-opacity: 0.65; }
+    50% { fill-opacity: 0.38; stroke-opacity: 1; }
+  }
+  .ball-halo {
+    animation: ballGlow 1.8s ease-in-out infinite;
+  }
+  @keyframes ballGlow {
+    0%, 100% { r: 22; opacity: 0.45; }
+    50% { r: 27; opacity: 0.18; }
+  }
+  .chaser-ring {
+    animation: chaserPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes chaserPulse {
+    0%, 100% { stroke-opacity: 0.95; stroke-width: 3; }
+    50% { stroke-opacity: 0.45; stroke-width: 5.5; }
+  }
+
+  /* 控制列 */
+  .controls-bar {
+    padding: 10px 14px;
+    background: var(--bg-panel-alt);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ctrl-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .ctrl-btn {
+    border: 1px solid var(--border-light);
+    background: #1e293b;
+    color: #f1f5f9;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ctrl-btn:hover {
+    background: #334155;
+    border-color: #94a3b8;
+  }
+  .ctrl-btn.primary {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  .ctrl-btn.primary:hover {
+    background: #0369a1;
+  }
+  .ctrl-btn.active-toggle {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: #f59e0b;
+    color: #fde68a;
+  }
+  .speed-select {
+    background: #0f172a;
+    color: #e2e8f0;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* 圖層開關膠囊 */
+  .layer-bar {
+    padding: 9px 14px;
+    background: rgba(11, 18, 32, 0.72);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+  }
+  .layer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #131f33;
+    color: var(--text-sub);
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s ease;
+  }
+  .layer-pill input {
+    accent-color: #38bdf8;
+    margin: 0;
+    cursor: pointer;
+  }
+  .layer-pill:has(input:checked) {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #e0f2fe;
+  }
+  .layer-pill.sandbox-pill:has(input:checked) {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: #f59e0b;
+    color: #fef3c7;
+  }
+  .layer-pill.sandbox-pill input {
+    accent-color: #f59e0b;
+  }
+
+  /* 即時戰術講解條 */
+  .live-explain {
+    padding: 13px 16px;
+    background: linear-gradient(180deg, #132035 0%, #0f172a 100%);
+    border-top: 1px solid var(--border);
+  }
+  .explain-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 640px) {
+    .explain-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .explain-box {
+    background: rgba(30, 41, 59, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .explain-box h4 {
+    margin: 0 0 4px;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+  }
+  .explain-box.risk h4 { color: #f87171; }
+  .explain-box.shout h4 { color: #fbbf24; }
+  .explain-box.rotate h4 { color: #34d399; }
+  .explain-box p {
+    margin: 0;
+    font-size: 0.83rem;
+    color: #e2e8f0;
+  }
+
+  /* 選取球員詳解卡片 */
+  .selected-player-card {
+    margin: 12px 16px 0;
+    padding: 11px 14px;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(15, 23, 42, 0.9));
+    border: 1px solid #3b82f6;
+    border-radius: 10px;
+    display: none;
+  }
+  .selected-player-card.visible {
+    display: block;
+  }
+  .selected-player-card.offense-sel {
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.18), rgba(15, 23, 42, 0.9));
+    border-color: #f97316;
+  }
+  .selected-player-card.chaser-sel {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(15, 23, 42, 0.9));
+    border-color: #f59e0b;
+  }
+
+  /* 右側教學內容面板 */
+  .info-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .section-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+  }
+  .section-card h3 {
+    margin: 0 0 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* 六維能力長條圖 */
+  .stat-row {
+    display: grid;
+    grid-template-columns: 82px 1fr 34px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
+  }
+  .stat-row:last-child { margin-bottom: 0; }
+  .stat-label { color: var(--text-sub); font-weight: 600; }
+  .stat-track {
+    height: 9px;
+    background: #1e293b;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .stat-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .stat-val { text-align: right; color: #f8fafc; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* 口訣 */
+  .mantra-list {
+    display: grid;
+    gap: 7px;
+  }
+  .mantra-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-size: 0.83rem;
+    color: #e0f2fe;
+  }
+  .mantra-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #0284c7;
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.74rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* 位置清單 */
+  .role-list {
+    display: grid;
+    gap: 8px;
+  }
+  .role-item {
+    border: 1px solid var(--border);
+    background: #131f33;
+    border-radius: 9px;
+    padding: 9px 11px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .role-item:hover, .role-item.active {
+    border-color: #38bdf8;
+    background: #172742;
+  }
+  .role-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    color: #f8fafc;
+  }
+  .role-item p {
+    margin: 2px 0;
+    font-size: 0.78rem;
+    color: var(--text-sub);
+  }
+  .role-item strong { color: #93c5fd; }
+
+  /* 錯誤 vs 正確 */
+  .dos-donts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 540px) {
+    .dos-donts { grid-template-columns: 1fr; }
+  }
+  .dd-col {
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 0.79rem;
+  }
+  .dd-col.dont {
+    background: rgba(239, 68, 68, 0.08);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+  }
+  .dd-col.do {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .dd-col h4 {
+    margin: 0 0 6px;
+    font-size: 0.8rem;
+  }
+  .dd-col.dont h4 { color: #fca5a5; }
+  .dd-col.do h4 { color: #6ee7b7; }
+  .dd-col ul {
+    margin: 0;
+    padding-left: 16px;
+    color: #e2e8f0;
+  }
+  .dd-col li { margin-bottom: 5px; }
+
+  /* 破解方法 */
+  .counter-tags {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .counter-item {
+    background: rgba(245, 158, 11, 0.08);
+    border-left: 3px solid #f59e0b;
+    padding: 7px 10px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.8rem;
+    color: #e2e8f0;
+  }
+  .counter-item b { color: #fcd34d; }
+
+  /* 比較表 */
+  .module-section {
+    margin-top: 22px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    padding: 14px;
+  }
+  table.compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 760px;
+    font-size: 0.84rem;
+  }
+  table.compare-table th,
+  table.compare-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  table.compare-table th {
+    background: #131f33;
+    color: #7dd3fc;
+    font-weight: 700;
+    position: sticky;
+    top: 0;
+  }
+  table.compare-table tr:hover td {
+    background: rgba(56, 189, 248, 0.05);
+  }
+  table.compare-table td:first-child {
+    font-weight: 700;
+    color: #f8fafc;
+    white-space: nowrap;
+  }
+
+  /* 測驗區 */
+  .quiz-wrap {
+    padding: 16px;
+  }
+  .quiz-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .quiz-score {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #7dd3fc;
+  }
+  .quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 900px) {
+    .quiz-grid { grid-template-columns: 1fr; }
+  }
+  .q-card {
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .q-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #f8fafc;
+    line-height: 1.45;
+  }
+  .q-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .q-opt {
+    border: 1px solid var(--border);
+    background: #131f33;
+    color: #e2e8f0;
+    padding: 8px 11px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 0.81rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .q-opt:hover:not(:disabled) {
+    border-color: #38bdf8;
+    background: #1d2f4d;
+  }
+  .q-opt.correct {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #10b981;
+    color: #d1fae5;
+    font-weight: 700;
+  }
+  .q-opt.wrong {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #ef4444;
+    color: #fee2e2;
+  }
+  .q-feedback {
+    display: none;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 0.79rem;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid var(--border-light);
+    color: #e2e8f0;
+  }
+  .q-feedback.show { display: block; }
+  .demo-link-btn {
+    align-self: flex-start;
+    margin-top: 2px;
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    background: rgba(2, 132, 199, 0.18);
+    color: #7dd3fc;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .demo-link-btn:hover {
+    background: rgba(2, 132, 199, 0.35);
+    color: #fff;
+  }
+
+  /* 提示文字 */
+  .sandbox-banner {
+    display: none;
+    margin: 8px 14px 0;
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    color: #fef3c7;
+    font-size: 0.79rem;
+    font-weight: 600;
+  }
+  .sandbox-banner.show { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+  .hidden { display: none !important; }
+  footer {
+    text-align: center;
+    padding: 24px 16px 36px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M3 12h18M12 3v18M5.6 5.6c3.5 3.5 3.5 9.3 0 12.8M18.4 5.6c-3.5 3.5-3.5 9.3 0 12.8"></path>
+        </svg>
+      </div>
+      <div>
+        <h1>籃球聯防互動戰術室：2-1-2、2-3、3-2 與 Box-and-One</h1>
+        <p>FIBA 半場比例動態模擬・強弱側協防原則・自由拖曳沙盤・實戰測驗</p>
+      </div>
+    </div>
+    <nav class="tab-bar" aria-label="防守陣型切換">
+      <button class="tab-btn active" data-def="212">2-1-2 聯防</button>
+      <button class="tab-btn" data-def="23">2-3 聯防</button>
+      <button class="tab-btn" data-def="32">3-2 聯防</button>
+      <button class="tab-btn" data-def="box1">Box-and-One</button>
+      <button class="tab-btn compare-tab" data-def="compare">陣型對照總覽</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- 戰術板主工作區 -->
+  <section id="workspaceSection" class="workspace">
+    <!-- 左欄：互動戰術板 -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">
+          <span id="boardTitle">2-1-2 聯防互動半場</span>
+          <span id="boardBadge" class="badge">均衡型・新手首選</span>
+        </h2>
+        <div style="font-size:0.75rem;color:var(--text-muted);">
+          提示：可點擊球員看責任，或點擊 <strong style="color:#fbbf24;">O1–O5</strong> 傳球／拖曳沙盤
+        </div>
+      </div>
+
+      <!-- 5 個情境按鈕 -->
+      <div id="scenarioStrip" class="scenario-strip"></div>
+
+      <!-- 沙盤提示條 -->
+      <div id="sandboxBanner" class="sandbox-banner">
+        <span>自由拖曳沙盤已開啟：拖曳場上任何球員（或拖曳籃球到三分線外、底角、罰球線）觀察即時聯防輪轉。</span>
+        <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;">
+          <input type="checkbox" id="chkAutoFollow" checked style="accent-color:#f59e0b;" />
+          自動聯防模擬跟隨
+        </label>
+      </div>
+
+      <!-- 選取球員詳解 -->
+      <div id="selectedPlayerCard" class="selected-player-card"></div>
+
+      <!-- SVG 半場籃球場 -->
+      <div class="court-wrap">
+        <svg id="courtSvg" viewBox="0 0 600 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FIBA 半場籃球戰術板">
+          <defs>
+            <!-- 暖木紋背景 -->
+            <linearGradient id="woodBase" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d4a36a"/>
+              <stop offset="50%" stop-color="#c99357"/>
+              <stop offset="100%" stop-color="#b88146"/>
+            </linearGradient>
+            <pattern id="woodPlanks" width="40" height="80" patternUnits="userSpaceOnUse">
+              <rect width="40" height="80" fill="none"/>
+              <line x1="0" y1="0" x2="0" y2="80" stroke="#a66f38" stroke-width="0.9" opacity="0.35"/>
+              <line x1="20" y1="0" x2="20" y2="80" stroke="#e4bc8a" stroke-width="0.6" opacity="0.22"/>
+              <line x1="0" y1="40" x2="40" y2="40" stroke="#8f5b28" stroke-width="0.5" opacity="0.22"/>
+            </pattern>
+            <!-- 禁區漆面 -->
+            <linearGradient id="paintGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#0f294a" stop-opacity="0.82"/>
+            </linearGradient>
+            <!-- 籃球漸層 -->
+            <radialGradient id="ballGrad" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fdba74"/>
+              <stop offset="45%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#9a3412"/>
+            </radialGradient>
+            <!-- 防守移動箭頭 -->
+            <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#38bdf8"/>
+            </marker>
+            <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="6.5" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#f59e0b"/>
+            </marker>
+            <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity="0.45"/>
+            </filter>
+          </defs>
+
+          <!-- 外圍場邊深色緩衝區 -->
+          <rect x="0" y="0" width="600" height="560" fill="#1e293b"/>
+
+          <!-- 球場木地板 -->
+          <rect x="40" y="40" width="520" height="485" fill="url(#woodBase)" rx="2"/>
+          <rect x="40" y="40" width="520" height="485" fill="url(#woodPlanks)" rx="2"/>
+
+          <!-- 禁區 / 油漆區 x: 215..385 y: 40..241 -->
+          <rect x="215" y="40" width="170" height="201" fill="url(#paintGrad)"/>
+
+          <!-- 罰球圈半圓 -->
+          <path d="M 238 241 A 62 62 0 0 0 362 241" fill="rgba(30,58,95,0.22)" stroke="#ffffff" stroke-width="2.5"/>
+          <path d="M 238 241 A 62 62 0 0 1 362 241" fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="7 7" opacity="0.8"/>
+
+          <!-- 禁區外框 -->
+          <rect x="215" y="40" width="170" height="201" fill="none" stroke="#ffffff" stroke-width="2.8"/>
+
+          <!-- 三分線（FIBA比例：底角 x=71 / x=529 到 y=144，接續半徑 234 的弧線，圓心 (300,95)） -->
+          <!-- dy = 144-95 = 49, dx = sqrt(234^2 - 49^2) ≈ 228.8 -> 300±229 -->
+          <path d="M 71 40 L 71 144 A 234 234 0 0 0 529 144 L 529 40" fill="none" stroke="#ffffff" stroke-width="3"/>
+
+          <!-- 合理衝撞半圓 (籃框中心 300,95 半徑 42) -->
+          <path d="M 258 95 A 42 42 0 0 0 342 95" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+
+          <!-- 中圈 (中心 300, 525 半徑 62) -->
+          <path d="M 238 525 A 62 62 0 0 1 362 525" fill="rgba(15,23,42,0.18)" stroke="#ffffff" stroke-width="2.6"/>
+
+          <!-- 球場外邊線 -->
+          <rect x="40" y="40" width="520" height="485" fill="none" stroke="#ffffff" stroke-width="3.2"/>
+
+          <!-- 籃板、支架、籃框與籃網 -->
+          <line x1="270" y1="78" x2="330" y2="78" stroke="#f8fafc" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="300" y1="78" x2="300" y2="85" stroke="#f97316" stroke-width="3.5"/>
+          <circle cx="300" cy="95" r="10.5" fill="none" stroke="#ea580c" stroke-width="3.2"/>
+          <circle cx="300" cy="95" r="6.5" fill="none" stroke="#f8fafc" stroke-width="1" stroke-dasharray="2.5 2.5" opacity="0.8"/>
+
+          <!-- 圖層 1：聯防責任區 -->
+          <g id="layerZones"></g>
+
+          <!-- 圖層 2：進攻威脅 / 空檔熱區 -->
+          <g id="layerThreats"></g>
+
+          <!-- 圖層 3：球側 Strong Side / 弱側 Help Side 分界線 -->
+          <g id="layerSideLine" style="display:none;">
+            <line id="sideSplitLine" x1="300" y1="40" x2="300" y2="525" stroke="#fde047" stroke-width="2.4" stroke-dasharray="10 7" opacity="0.85"/>
+            <rect id="strongTagBg" x="150" y="492" width="116" height="24" rx="12" fill="#0f172a" fill-opacity="0.85" stroke="#f59e0b" stroke-width="1.4"/>
+            <text id="strongTagText" x="208" y="508" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="700">強側 Strong Side</text>
+            <rect id="weakTagBg" x="334" y="492" width="116" height="24" rx="12" fill="#0f172a" fill-opacity="0.85" stroke="#38bdf8" stroke-width="1.4"/>
+            <text id="weakTagText" x="392" y="508" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">弱側 Help Side</text>
+          </g>
+
+          <!-- 圖層 4：場地位置標註 -->
+          <g id="layerLabels" font-size="11" font-weight="700" text-anchor="middle" opacity="0.86">
+            <text x="300" y="352" fill="#1e293b">弧頂 Top</text>
+            <text x="122" y="294" fill="#1e293b">左45° Wing</text>
+            <text x="478" y="294" fill="#1e293b">右45° Wing</text>
+            <text x="58" y="102" fill="#1e293b" font-size="10">左底角</text>
+            <text x="542" y="102" fill="#1e293b" font-size="10">右底角</text>
+            <text x="300" y="261" fill="#f8fafc" font-size="10">高位 High Post</text>
+            <text x="180" y="128" fill="#1e293b" font-size="10">左低位</text>
+            <text x="420" y="128" fill="#1e293b" font-size="10">右低位</text>
+            <text x="132" y="88" fill="#1e293b" font-size="9.5">短角</text>
+            <text x="468" y="88" fill="#1e293b" font-size="9.5">短角</text>
+          </g>
+
+          <!-- 圖層 5：防守移動軌跡箭頭 -->
+          <g id="layerTrails"></g>
+
+          <!-- 圖層 6：進攻球員 O1-O5 -->
+          <g id="layerOffense"></g>
+
+          <!-- 圖層 7：防守球員 X1-X5 -->
+          <g id="layerDefense"></g>
+
+          <!-- 圖層 8：立體籃球圖示 -->
+          <g id="ballGroup" class="ball-group" transform="translate(300,326)" filter="url(#softShadow)">
+            <circle class="ball-halo" cx="0" cy="0" r="22" fill="var(--offense-glow)"/>
+            <circle cx="0" cy="0" r="10.5" fill="url(#ballGrad)" stroke="#431407" stroke-width="1.4"/>
+            <path d="M-10,0 H10 M0,-10 V10 M-7,-7 C-2,-2 -2,2 -7,7 M7,-7 C2,-2 2,2 7,7" fill="none" stroke="#431407" stroke-width="1" opacity="0.75"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 播放控制列 -->
+      <div class="controls-bar">
+        <div class="ctrl-group">
+          <button class="ctrl-btn" id="btnPrev" title="上一個情境">◀ 上一步</button>
+          <button class="ctrl-btn primary" id="btnPlay" title="自動播放所有情境">▶ 自動播放</button>
+          <button class="ctrl-btn" id="btnNext" title="下一個情境">下一步 ▶</button>
+        </div>
+        <div class="ctrl-group">
+          <label for="speedSelect" style="font-size:0.76rem;color:var(--text-muted);">速度</label>
+          <select id="speedSelect" class="speed-select">
+            <option value="2800">慢 (2.8s)</option>
+            <option value="1800" selected>中 (1.8s)</option>
+            <option value="1100">快 (1.1s)</option>
+          </select>
+          <button class="ctrl-btn" id="btnReset">↺ 重設陣型</button>
+        </div>
+      </div>
+
+      <!-- 視覺輔助圖層開關 -->
+      <div class="layer-bar">
+        <label class="layer-pill"><input type="checkbox" id="chkZones" checked />聯防責任區</label>
+        <label class="layer-pill"><input type="checkbox" id="chkTrails" checked />移動軌跡箭頭</label>
+        <label class="layer-pill"><input type="checkbox" id="chkThreats" checked />威脅/空檔熱區</label>
+        <label class="layer-pill"><input type="checkbox" id="chkSideLine" />強弱側分界線</label>
+        <label class="layer-pill"><input type="checkbox" id="chkLabels" checked />場地標註</label>
+        <label class="layer-pill sandbox-pill"><input type="checkbox" id="chkSandbox" />自由拖曳沙盤</label>
+      </div>
+
+      <!-- 即時動態戰術講解條 -->
+      <div class="live-explain">
+        <div class="explain-grid">
+          <div class="explain-box">
+            <h4>目前狀態 Situation</h4>
+            <p id="expState"></p>
+          </div>
+          <div class="explain-box rotate">
+            <h4>核心輪轉動作 Rotation</h4>
+            <p id="expRotate"></p>
+          </div>
+          <div class="explain-box shout">
+            <h4>防守溝通喊話 Communication</h4>
+            <p id="expShout"></p>
+          </div>
+          <div class="explain-box risk">
+            <h4>暴露風險 Vulnerability</h4>
+            <p id="expRisk"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右欄：系統化教學面板 -->
+    <aside class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">系統化戰術教學 <span id="infoDefTag" class="badge">2-1-2</span></h2>
+        <span style="font-size:0.74rem;color:var(--text-muted);">隨左側陣型即時切換</span>
+      </div>
+      <div class="info-body">
+        <!-- 六維能力評分 -->
+        <div class="section-card">
+          <h3>六維防守能力評分 <span style="font-size:0.72rem;color:var(--text-muted);">滿分 10</span></h3>
+          <div id="statBars"></div>
+        </div>
+
+        <!-- 3條必背核心口訣 -->
+        <div class="section-card">
+          <h3>必背 3 條核心口訣</h3>
+          <div id="mantraList" class="mantra-list"></div>
+        </div>
+
+        <!-- 分位置學習清單 -->
+        <div class="section-card">
+          <h3>分位置學習指引 <span style="font-size:0.72rem;color:#7dd3fc;">點擊高亮球場球員</span></h3>
+          <div id="roleList" class="role-list"></div>
+        </div>
+
+        <!-- 常見錯誤 vs 正確做法 -->
+        <div class="section-card">
+          <h3>常見新手錯誤 vs 正確做法</h3>
+          <div class="dos-donts">
+            <div class="dd-col dont">
+              <h4>✘ 常見錯誤</h4>
+              <ul id="dontList"></ul>
+            </div>
+            <div class="dd-col do">
+              <h4>✔ 正確做法</h4>
+              <ul id="doList"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- 進攻破解方法 -->
+        <div class="section-card">
+          <h3>進攻破解方法（逆向學防守）</h3>
+          <div id="counterList" class="counter-tags"></div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- 四大聯防並排對照總覽 -->
+  <section id="compareSection" class="panel module-section">
+    <div class="panel-head">
+      <h2 class="panel-title">四大聯防並排對照總覽</h2>
+      <span class="badge warn">快速選擇適合球隊的體系</span>
+    </div>
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>比較項目</th>
+            <th>2-1-2 聯防</th>
+            <th>2-3 聯防</th>
+            <th>3-2 聯防</th>
+            <th>Box-and-One（一盯四聯）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>陣型結構</td>
+            <td>前 2、中 1（罰球線中央）、後 2</td>
+            <td>前 2、後 3（中鋒坐鎮籃底）</td>
+            <td>前 3（弧頂＋兩翼）、後 2（雙低位）</td>
+            <td>1 名專職盯人 Chaser ＋ 4 人正方形聯防</td>
+          </tr>
+          <tr>
+            <td>最強項目</td>
+            <td>禁區平衡保護、擋拆與肘位協防、攻防轉換</td>
+            <td>護框能力最強、籃板保護佳、防切入效率高</td>
+            <td>壓迫外線三分、干擾弧頂與翼位傳導、發動快攻</td>
+            <td>徹底封鎖對方單一超級得分手／主力射手</td>
+          </tr>
+          <tr>
+            <td>最怕進攻區域</td>
+            <td>兩側底角三分、弧頂長傳超載（Overload）</td>
+            <td>罰球線中央（High Post）、兩側底角與短角</td>
+            <td>底角三分、禁區高低位塞球、弱側大範圍轉移</td>
+            <td>4 打 4 時的底角與側翼空檔、連續無球掩護</td>
+          </tr>
+          <tr>
+            <td>籃板穩定度</td>
+            <td>高（三角站位容易卡位）</td>
+            <td>極高（三名內線/鋒線保護籃底）</td>
+            <td>中低（後排僅兩人，外圍常漏長籃板）</td>
+            <td>中高（四人 Box 顧籃底，但少一人搶長板）</td>
+          </tr>
+          <tr>
+            <td>體能負擔</td>
+            <td>中低</td>
+            <td>低（最適合保留體力與保護犯規）</td>
+            <td>高（前排與底角補位需要大量橫移）</td>
+            <td>極高（特別是追防者 Chaser X1）</td>
+          </tr>
+          <tr>
+            <td>適合對手類型</td>
+            <td>均衡型球隊、喜歡打中高位擋拆的隊伍</td>
+            <td>外線準度普通、內線強勢或突破型球隊</td>
+            <td>三分射手群、雙衛發動進攻的外線球隊</td>
+            <td>單核球隊（一名王牌扛起全隊超過 40% 得分）</td>
+          </tr>
+          <tr>
+            <td>經典戰術定位</td>
+            <td>青少籃與業餘聯賽最穩健的入門聯防</td>
+            <td>雪城大學 Boeheim 經典招牌、各級聯賽主力</td>
+            <td>高壓干擾型陣型，常搭配全場壓迫切換</td>
+            <td>2019 NBA 總決賽暴龍隊封鎖 Stephen Curry 名局</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 互動防守判斷小測驗（8 題） -->
+  <section id="quizSection" class="panel module-section">
+    <div class="panel-head">
+      <h2 class="panel-title">互動防守判斷小測驗（8 題實戰情境）</h2>
+      <span class="badge success">作答後可一鍵在戰術板示範</span>
+    </div>
+    <div class="quiz-wrap">
+      <div class="quiz-header-bar">
+        <div class="quiz-score" id="quizScoreText">作答進度：0 / 8 題｜目前得分：0 分</div>
+        <button class="ctrl-btn" id="btnResetQuiz">↺ 重新作答測驗</button>
+      </div>
+      <div id="quizGrid" class="quiz-grid"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  籃球聯防互動戰術室・離線單檔完整版・FIBA 半場比例 SVG 渲染
+</footer>
+
+<script>
+(function() {
+  'use strict';
+
+  /* =========================================================
+     1. 核心資料：四大聯防陣型、情境座標、責任區、教學內容
+     SVG viewBox: 0 0 600 560
+     籃框中心 (300,95)，禁區 x:215..385 y:40..241，罰球圈 (300,241)
+     ========================================================= */
+  const DEFENSES = {
+    '212': {
+      name: '2-1-2 聯防',
+      badge: '均衡型・新手首選',
+      shortTag: '2-1-2',
+      stats: [
+        { label: '內線護框', value: 8, color: '#38bdf8' },
+        { label: '外線壓迫', value: 6, color: '#60a5fa' },
+        { label: '防突破力', value: 8, color: '#34d399' },
+        { label: '籃板保護', value: 8, color: '#fbbf24' },
+        { label: '輪轉難度', value: 4, color: '#a78bfa' },
+        { label: '王牌限制', value: 5, color: '#f87171' }
+      ],
+      mantras: [
+        '中鋒站罰球線，不讓對手輕鬆 High Post 接球轉身。',
+        '球到哪一側，前排撲、中鋒沉、弱側收成一條協防線。',
+        '底角最危險，後排外撲時弱側大個子必須補籃底卡位。'
+      ],
+      roles: [
+        { id: 'X1', title: 'X1 左前衛（前排左側）', base: '左肘位外側 1–2 步', look: '人球兼顧，封鎖左 45° 與弧頂傳球線', shout: '「左翼我來！中路注意！」' },
+        { id: 'X2', title: 'X2 右前衛（前排右側）', base: '右肘位外側 1–2 步', look: '球在左邊時退守罰球線上方防橫傳', shout: '「弱側收到！看住弧頂！」' },
+        { id: 'X5', title: 'X5 中鋒（居中樞紐）', base: '罰球圈與禁區中央', look: '隨時兼顧肘位接球與左右低位協防', shout: '「高位頂住！我補底線！」' },
+        { id: 'X3', title: 'X3 左後衛/鋒線（左低位）', base: '禁區左低位區塊', look: '警戒左底角、短角與左翼突破', shout: '「底角小心！我卡籃板！」' },
+        { id: 'X4', title: 'X4 右後衛/鋒線（右低位）', base: '禁區右低位區塊', look: '警戒右底角、短角與護框協防', shout: '「我撲底角！幫我補籃底！」' }
+      ],
+      donts: [
+        'X5 站死在籃框底下，結果變相打成空心 2-3，罰球線大空檔。',
+        '球傳底角時，X1 與 X4 兩個人同時衝過去，導致弧頂與禁區大開。',
+        '弱側後衛站著發呆，沒有收到籃框正下方保護反彈球與空切。'
+      ],
+      dos: [
+        '保持「球動人動」，每一次傳球都在球離開手時就開始橫移。',
+        'X5 積極干擾罰球線接球，讓進攻方難以高低位連動。',
+        '防守時雙手張開舉高，製造視覺壓迫與傳球折射（Deflection）。'
+      ],
+      counters: [
+        { name: '底角三分轟炸', desc: '2-1-2 初始沒有專人守底角，連續轉移球到左右底角會逼迫後排長距離撲防。' },
+        { name: '強側超載 Overload', desc: '在同一側安排弧頂、45°、底角三人，讓兩名防守者陷入 2 打 3 困境。' },
+        { name: '弧頂遠射', desc: '前排 X1/X2 偏向兩翼，球回弧頂時若交接太慢會出現三分出手空檔。' }
+      ],
+      scenarios: [
+        {
+          label: '1. 初始落位',
+          ballOwner: 'O1',
+          offense: {
+            O1: [300, 328], O2: [130, 274], O3: [470, 274], O4: [108, 108], O5: [492, 108]
+          },
+          defense: {
+            X1: [232, 260], X2: [368, 260], X5: [300, 178], X3: [215, 118], X4: [385, 118]
+          },
+          zones: [
+            { id: 'X1', pts: '140,210 295,210 295,330 140,320', fill: '#3b82f6' },
+            { id: 'X2', pts: '305,210 460,210 460,320 305,330', fill: '#2563eb' },
+            { id: 'X5', pts: '235,130 365,130 365,235 235,235', fill: '#0ea5e9' },
+            { id: 'X3', pts: '75,55 245,55 245,200 75,200', fill: '#1d4ed8' },
+            { id: 'X4', pts: '355,55 525,55 525,200 355,200', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 88, cy: 96, rx: 32, ry: 28, label: '底角空檔' },
+            { type: 'ellipse', cx: 512, cy: 96, rx: 32, ry: 28, label: '底角空檔' }
+          ],
+          explain: {
+            state: '球在弧頂 O1，雙方完成初始站位。',
+            rotate: 'X1/X2 守兩翼外側與罰球線延伸線，X5 鎮守禁區中央偏罰球線，X3/X4 分守左右低位。',
+            shout: '「2-1-2 站好！雙手舉高！注意兩側底角！」',
+            risk: '兩側底角（Corner）距離後排 X3/X4 較遠，若進攻方快速導傳易出現空檔。'
+          }
+        },
+        {
+          label: '2. 球傳左 45°',
+          ballOwner: 'O2',
+          offense: {
+            O1: [298, 326], O2: [128, 272], O3: [472, 278], O4: [96, 104], O5: [232, 148]
+          },
+          defense: {
+            X1: [160, 248], X2: [302, 232], X5: [238, 178], X3: [158, 118], X4: [330, 110]
+          },
+          zones: [
+            { id: 'X1', pts: '80,195 235,195 235,320 80,310', fill: '#3b82f6' },
+            { id: 'X2', pts: '235,180 410,180 410,315 235,315', fill: '#2563eb' },
+            { id: 'X5', pts: '185,128 300,128 300,222 185,222', fill: '#0ea5e9' },
+            { id: 'X3', pts: '65,55 215,55 215,195 65,195', fill: '#1d4ed8' },
+            { id: 'X4', pts: '260,55 445,55 445,180 260,180', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 88, cy: 96, rx: 32, ry: 26, label: '底角傳球' },
+            { type: 'ellipse', cx: 472, cy: 268, rx: 38, ry: 26, label: '弱側轉移' }
+          ],
+          explain: {
+            state: '球傳向左 45° 翼位 O2，左側成為強側（Strong Side）。',
+            rotate: 'X1 外撲壓迫持球者；X5 下沉協防左肘位與中路；X2 收縮罰球線；X3 外擴警戒左底角 O4；X4 收到籃框下護框。',
+            shout: '「我有球！」「底角有人！」「弱側我補籃底！」',
+            risk: '若 O2 大範圍橫傳（Skip Pass）給弱側右翼 O3，X2 需高速回撲。'
+          }
+        },
+        {
+          label: '3. 球傳右底角',
+          ballOwner: 'O5',
+          offense: {
+            O1: [305, 326], O2: [130, 278], O3: [468, 258], O4: [120, 114], O5: [506, 98]
+          },
+          defense: {
+            X1: [298, 204], X2: [404, 212], X5: [390, 122], X3: [286, 98], X4: [480, 102]
+          },
+          zones: [
+            { id: 'X4', pts: '420,45 552,45 552,175 420,175', fill: '#1e40af' },
+            { id: 'X5', pts: '335,68 448,68 448,182 335,182', fill: '#0ea5e9' },
+            { id: 'X2', pts: '335,168 498,168 498,285 335,285', fill: '#2563eb' },
+            { id: 'X3', pts: '185,55 345,55 345,175 185,175', fill: '#1d4ed8' },
+            { id: 'X1', pts: '175,165 348,165 348,295 175,295', fill: '#3b82f6' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 304, cy: 316, rx: 42, ry: 26, label: '弧頂回傳' },
+            { type: 'ellipse', cx: 132, cy: 265, rx: 36, ry: 26, label: '弱側空檔' }
+          ],
+          explain: {
+            state: '球迅速導傳到右底角 O5，進入 2-1-2 最考驗輪轉的時刻。',
+            rotate: 'X4 外撲右底角；X5 迅速補防右低位/短角防切入；X2 退守右肘位防回傳；X3 護住籃框後方；X1 收縮中路。',
+            shout: '「我撲底角！」「X5 補右低位！」「中路交給我！」',
+            risk: '弱側大轉移（Skip Pass）給 O2 或 O1 時，整個防守陣型必須再次高速橫移。'
+          }
+        },
+        {
+          label: '4. 高位罰球線接球',
+          ballOwner: 'O5',
+          offense: {
+            O1: [300, 336], O2: [130, 272], O3: [470, 272], O4: [228, 128], O5: [300, 232]
+          },
+          defense: {
+            X1: [248, 250], X2: [352, 250], X5: [300, 198], X3: [238, 128], X4: [338, 122]
+          },
+          zones: [
+            { id: 'X5', pts: '245,155 355,155 355,248 245,248', fill: '#0ea5e9' },
+            { id: 'X1', pts: '150,205 292,205 292,315 150,315', fill: '#3b82f6' },
+            { id: 'X2', pts: '308,205 450,205 450,315 308,315', fill: '#2563eb' },
+            { id: 'X3', pts: '155,60 280,60 280,185 155,185', fill: '#1d4ed8' },
+            { id: 'X4', pts: '310,60 445,60 445,185 310,185', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 228, cy: 112, rx: 32, ry: 25, label: 'Hi-Lo 塞球' },
+            { type: 'ellipse', cx: 300, cy: 232, rx: 30, ry: 20, label: '中距離肘位' }
+          ],
+          explain: {
+            state: '進攻方將球塞入罰球線高位（High Post）O5 手中。',
+            rotate: 'X5 上前舉手干擾投籃與視野；X1/X2 微縮夾擊或封傳球線；X3/X4 靠攏籃底防止高低位（Hi-Lo）塞球給 O4。',
+            shout: '「高位有球！」「夾一下！」「後面繞前防塞球！」',
+            risk: '若 X3/X4 沒靠攏，O5 一個擊地傳球就能讓 O4 直接在籃下放籃。'
+          }
+        },
+        {
+          label: '5. 強側超載破解',
+          ballOwner: 'O3',
+          offense: {
+            O1: [302, 336], O2: [122, 260], O3: [480, 250], O4: [498, 96], O5: [378, 150]
+          },
+          defense: {
+            X1: [275, 252], X2: [435, 232], X5: [365, 178], X3: [262, 114], X4: [430, 108]
+          },
+          zones: [
+            { id: 'X2', pts: '365,185 520,185 520,305 365,305', fill: '#2563eb' },
+            { id: 'X4', pts: '385,55 540,55 540,180 385,180', fill: '#1e40af' },
+            { id: 'X5', pts: '305,120 420,120 420,220 305,220', fill: '#0ea5e9' },
+            { id: 'X3', pts: '175,58 340,58 340,175 175,175', fill: '#1d4ed8' },
+            { id: 'X1', pts: '165,190 340,190 340,320 165,320', fill: '#3b82f6' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 500, cy: 96, rx: 32, ry: 26, label: '超載底角' },
+            { type: 'ellipse', cx: 302, cy: 330, rx: 36, ry: 24, label: '弧頂空檔' }
+          ],
+          explain: {
+            state: '進攻方實施強側超載（Overload）：右翼 O3、右底角 O4、右低位 O5 三人同時擠壓右側。',
+            rotate: 'X2 撲持球、X4 被牽制在底角與低位之間、X5 協防肘位，此時整個左半場僅靠 X1/X3 兩人覆蓋。',
+            shout: '「右側三人超載！」「X1 隨時準備救弧頂！」',
+            risk: '若球快速傳給底角 O4 再回弧頂 O1，極易造成防線大崩盤與三分大空檔。'
+          }
+        }
+      ]
+    },
+
+    '23': {
+      name: '2-3 聯防',
+      badge: '護框最強・經典招牌',
+      shortTag: '2-3',
+      stats: [
+        { label: '內線護框', value: 10, color: '#38bdf8' },
+        { label: '外線壓迫', value: 5, color: '#60a5fa' },
+        { label: '防突破力', value: 9, color: '#34d399' },
+        { label: '籃板保護', value: 10, color: '#fbbf24' },
+        { label: '輪轉難度', value: 5, color: '#a78bfa' },
+        { label: '王牌限制', value: 4, color: '#f87171' }
+      ],
+      mantras: [
+        '球在弧頂前排併攏，不讓對手輕易直搗罰球線中央（Nail）。',
+        '中鋒坐鎮籃框正中，球傳哪邊底角，中鋒就跟過去守低位。',
+        '底角防守者衝出去封阻三分，另一側前衛退下來堵住傳球回傳線。'
+      ],
+      roles: [
+        { id: 'X1', title: 'X1 左前衛（外圍左側）', base: '罰球線延伸線左側', look: '阻斷弧頂與左翼，球往右時退守中央', shout: '「弧頂守住！不給切中路！」' },
+        { id: 'X2', title: 'X2 右前衛（外圍右側）', base: '罰球線延伸線右側', look: '球往左時退守罰球線中央（Nail）', shout: '「我收中路！防 High Post！」' },
+        { id: 'X3', title: 'X3 左底線（鋒線）', base: '左低位與底角之間', look: '隨時衝出撲防左底角三分與短角', shout: '「左底角我來！中鋒補！」' },
+        { id: 'X4', title: 'X4 右底線（鋒線）', base: '右低位與底角之間', look: '隨時衝出撲防右底角三分與短角', shout: '「右底角我來！弱側收！」' },
+        { id: 'X5', title: 'X5 中鋒（禁區守護神）', base: '籃框正中央偏前', look: '掌控禁區所有視角，指揮隊友輪轉', shout: '「全部人注意！我補左邊！」' }
+      ],
+      donts: [
+        'X1/X2 站得太開，讓進攻者輕鬆從中間切入或把球塞到罰球線中央。',
+        '球傳底角時，X5 還傻站在籃框底下不肯橫移補位低位。',
+        'X3/X4 沒有卡位習慣，只顧著抬頭看球，被對手搶走進攻籃板。'
+      ],
+      dos: [
+        '後排三人（X3/X5/X4）要像鐘擺一樣連成一線同步橫移。',
+        '前排兩人（X1/X2）只要一側出去撲防，另一側立刻退到罰球線中央。',
+        '對抗 High Post 接球時，前衛與中鋒要形成「上下夾擊包圍」。'
+      ],
+      counters: [
+        { name: '罰球線中央 High Post', desc: '2-3 最著名死角！把高球商前鋒或中鋒放罰球線，接球可投、可傳底角、可塞籃下。' },
+        { name: '弧頂遠距離三分', desc: '若雙衛為了顧兩翼站得太開，弧頂中縫就是乾淨的三分發射台。' },
+        { name: '短角 Short Corner', desc: '進攻者溜到籃板兩側底線短角，會逼迫中鋒 X5 拉出籃框中央。' }
+      ],
+      scenarios: [
+        {
+          label: '1. 初始落位',
+          ballOwner: 'O1',
+          offense: {
+            O1: [300, 330], O2: [128, 270], O3: [472, 270], O4: [104, 102], O5: [496, 102]
+          },
+          defense: {
+            X1: [242, 260], X2: [358, 260], X3: [188, 120], X5: [300, 118], X4: [412, 120]
+          },
+          zones: [
+            { id: 'X1', pts: '140,210 298,210 298,325 140,325', fill: '#3b82f6' },
+            { id: 'X2', pts: '302,210 460,210 460,325 302,325', fill: '#2563eb' },
+            { id: 'X3', pts: '65,55 232,55 232,195 65,195', fill: '#1d4ed8' },
+            { id: 'X5', pts: '234,55 366,55 366,195 234,195', fill: '#0ea5e9' },
+            { id: 'X4', pts: '368,55 535,55 535,195 368,195', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 300, cy: 235, rx: 38, ry: 22, label: '高位死角' },
+            { type: 'ellipse', cx: 300, cy: 326, rx: 36, ry: 20, label: '兩衛中縫' }
+          ],
+          explain: {
+            state: '球在弧頂 O1，2-3 聯防形成前二後三的銅牆鐵壁。',
+            rotate: 'X1/X2 平行封鎖外圍與罰球線延伸區；X3 左底線、X5 籃框正中、X4 右底線，徹底封死禁區。',
+            shout: '「禁區鎖死！前排手舉高！注意罰球線！」',
+            risk: '罰球線中央（High Post）與弧頂兩衛中間的縫隙是 2-3 最明顯的結構空檔。'
+          }
+        },
+        {
+          label: '2. 球傳左 45°',
+          ballOwner: 'O2',
+          offense: {
+            O1: [300, 330], O2: [126, 268], O3: [472, 272], O4: [96, 100], O5: [216, 104]
+          },
+          defense: {
+            X1: [162, 248], X2: [300, 232], X3: [148, 128], X5: [248, 120], X4: [338, 106]
+          },
+          zones: [
+            { id: 'X1', pts: '80,195 245,195 245,320 80,320', fill: '#3b82f6' },
+            { id: 'X2', pts: '245,180 415,180 415,315 245,315', fill: '#2563eb' },
+            { id: 'X3', pts: '65,55 205,55 205,190 65,190', fill: '#1d4ed8' },
+            { id: 'X5', pts: '205,55 315,55 315,180 205,180', fill: '#0ea5e9' },
+            { id: 'X4', pts: '315,55 460,55 460,180 315,180', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 92, cy: 96, rx: 32, ry: 26, label: '左底角' },
+            { type: 'ellipse', cx: 472, cy: 268, rx: 38, ry: 25, label: '弱側翼位' }
+          ],
+          explain: {
+            state: '球傳向左 45° O2，強側左邊壓力升高。',
+            rotate: 'X1 撲防外圍；X2 收縮至罰球線中央（Nail）防切入與 High Post；X3 外擴警戒左底角；X5 橫移至左油漆區邊緣防短角；X4 沉底護框。',
+            shout: '「我有球！」「X2 守罰球線！」「短角我頂著！」',
+            risk: '若球快速回轉移至右翼 O3，X2 需大步橫移封阻三分。'
+          }
+        },
+        {
+          label: '3. 球傳右底角',
+          ballOwner: 'O5',
+          offense: {
+            O1: [305, 330], O2: [128, 274], O3: [466, 256], O4: [124, 118], O5: [506, 98]
+          },
+          defense: {
+            X1: [300, 224], X2: [414, 218], X3: [292, 98], X5: [388, 118], X4: [480, 102]
+          },
+          zones: [
+            { id: 'X4', pts: '420,45 552,45 552,180 420,180', fill: '#1e40af' },
+            { id: 'X5', pts: '335,55 445,55 445,180 335,180', fill: '#0ea5e9' },
+            { id: 'X2', pts: '335,168 498,168 498,285 335,285', fill: '#2563eb' },
+            { id: 'X3', pts: '185,55 345,55 345,175 185,175', fill: '#1d4ed8' },
+            { id: 'X1', pts: '180,175 348,175 348,300 180,300', fill: '#3b82f6' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 304, cy: 324, rx: 40, ry: 24, label: '弧頂空檔' },
+            { type: 'ellipse', cx: 124, cy: 118, rx: 32, ry: 24, label: '弱側反彈' }
+          ],
+          explain: {
+            state: '球傳右底角 O5，啟動 2-3 最標準的「底角鐘擺輪轉」。',
+            rotate: 'X4 衝出撲防底角三分；X2 退位封鎖側翼與回傳；X5 橫移頂住右低位防切入與籃下塞球；X3 死守籃下正中與弱側反彈；X1 收縮保護罰球線中央。',
+            shout: '「底角撲出去！」「X5 頂低位！」「我守籃框正中！」',
+            risk: '考驗 X4 撲防速度與 X5 橫移時機，慢一拍就會漏底角三分或籃下空切。'
+          }
+        },
+        {
+          label: '4. 罰球線中央接球',
+          ballOwner: 'O5',
+          offense: {
+            O1: [300, 338], O2: [128, 272], O3: [472, 272], O4: [224, 128], O5: [300, 236]
+          },
+          defense: {
+            X1: [252, 248], X2: [348, 248], X3: [236, 126], X5: [300, 178], X4: [364, 126]
+          },
+          zones: [
+            { id: 'X5', pts: '245,115 355,115 355,218 245,218', fill: '#0ea5e9' },
+            { id: 'X1', pts: '150,205 292,205 292,315 150,315', fill: '#3b82f6' },
+            { id: 'X2', pts: '308,205 450,205 450,315 308,315', fill: '#2563eb' },
+            { id: 'X3', pts: '140,60 278,60 278,185 140,185', fill: '#1d4ed8' },
+            { id: 'X4', pts: '322,60 460,60 460,185 322,185', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 300, cy: 236, rx: 38, ry: 24, label: 'High Post 空檔' },
+            { type: 'ellipse', cx: 224, cy: 120, rx: 30, ry: 22, label: '高低位配合' }
+          ],
+          explain: {
+            state: '2-3 最害怕的局面：進攻者成功在罰球線中央（High Post）接球。',
+            rotate: 'X5 必須上前頂住阻止直接跳投；X1/X2 內縮干擾雙手；X3/X4 立刻向籃底收縮防止高低位傳切。',
+            shout: '「高位！高位！」「夾他！」「後門關起來！」',
+            risk: '一旦後排收縮過度，外圍兩側底角或 45° 射手會出現大空檔。'
+          }
+        },
+        {
+          label: '5. 弧頂三分考驗',
+          ballOwner: 'O1',
+          offense: {
+            O1: [300, 342], O2: [110, 260], O3: [490, 260], O4: [76, 102], O5: [524, 102]
+          },
+          defense: {
+            X1: [215, 258], X2: [385, 258], X3: [176, 118], X5: [300, 116], X4: [424, 118]
+          },
+          zones: [
+            { id: 'X1', pts: '105,205 268,205 268,325 105,325', fill: '#3b82f6' },
+            { id: 'X2', pts: '332,205 495,205 495,325 332,325', fill: '#2563eb' },
+            { id: 'X3', pts: '60,55 225,55 225,195 60,195', fill: '#1d4ed8' },
+            { id: 'X5', pts: '225,55 375,55 375,195 225,195', fill: '#0ea5e9' },
+            { id: 'X4', pts: '375,55 540,55 540,195 375,195', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 300, cy: 330, rx: 46, ry: 26, label: '弧頂三分空檔' },
+            { type: 'ellipse', cx: 82, cy: 100, rx: 28, ry: 24, label: '底角拉開' },
+            { type: 'ellipse', cx: 518, cy: 100, rx: 28, ry: 24, label: '底角拉開' }
+          ],
+          explain: {
+            state: '進攻方將兩翼與底角拉到最開（5-Out），刻意扯開 X1 與 X2 的站位。',
+            rotate: '前排雙衛被外線射手牽制，導致弧頂 O1 獲得超大投籃空間與啟動切入的跑道。',
+            shout: '「前排不要拉太開！」「有人先上弧頂干擾！」',
+            risk: '遇到全隊都能投三分的對手時，2-3 容易被外線火網徹底射穿，應考慮改守 3-2。'
+          }
+        }
+      ]
+    },
+
+    '32': {
+      name: '3-2 聯防',
+      badge: '壓迫外線・快攻利器',
+      shortTag: '3-2',
+      stats: [
+        { label: '內線護框', value: 5, color: '#38bdf8' },
+        { label: '外線壓迫', value: 10, color: '#60a5fa' },
+        { label: '防突破力', value: 7, color: '#34d399' },
+        { label: '籃板保護', value: 5, color: '#fbbf24' },
+        { label: '輪轉難度', value: 8, color: '#a78bfa' },
+        { label: '王牌限制', value: 6, color: '#f87171' }
+      ],
+      mantras: [
+        '前排三人死鎖弧頂與兩翼三分，逼對手做高難度長傳。',
+        '球傳底角時，後排大個子拉出、同側翼位迅速下滑封回傳線。',
+        '弱側翼位必須勇敢深縮保護籃板，不能只站在三分線等快攻。'
+      ],
+      roles: [
+        { id: 'X1', title: 'X1 中衛（弧頂箭頭）', base: '弧頂三分線內側', look: '正面施壓控衛，阻斷中路與擋拆', shout: '「弧頂給我！別讓他們順傳！」' },
+        { id: 'X2', title: 'X2 左翼（前排左側）', base: '左 45° 三分線內側', look: '阻斷左翼三分，球在右時深縮護板', shout: '「左翼緊貼！我縮左低位！」' },
+        { id: 'X3', title: 'X3 右翼（前排右側）', base: '右 45° 三分線內側', look: '阻斷右翼三分，球在底角時封短角', shout: '「右翼我來！回傳線關掉！」' },
+        { id: 'X4', title: 'X4 左前鋒/中鋒（左低位）', base: '禁區左低位', look: '護框＋準備撲左底角與保護籃板', shout: '「我撲左底角！X5 顧中間！」' },
+        { id: 'X5', title: 'X5 右前鋒/中鋒（右低位）', base: '禁區右低位', look: '護框＋準備撲右底角與保護籃板', shout: '「我撲右底角！X2 幫忙卡板！」' }
+      ],
+      donts: [
+        '前排三人只顧著抄球，一旦被一步過掉，後排兩人根本擋不住。',
+        '球傳底角時，弱側前排翼位（X2 或 X3）站在三分線不肯往籃底收縮。',
+        '面對雙塔內線球隊還堅持守 3-2，導致禁區被單打到崩潰。'
+      ],
+      dos: [
+        '利用前排人數優勢積極製造傳球干擾（Deflection），抄到立刻快攻。',
+        'X1 守弧頂要帶點侵略性，壓迫對手控衛的視野與運球節奏。',
+        '一旦球進底角，五個人必須全力壓縮，把弱側籃下補滿。'
+      ],
+      counters: [
+        { name: '底角三分轟炸', desc: '後排只有 X4/X5 兩人，一旦被迫拉出去守底角，籃框正下方就只剩一人孤軍奮戰。' },
+        { name: '內線低位單打與塞球', desc: '禁區厚度不如 2-3，若進攻方把強勢中鋒放低位或打高低位配合，3-2 護框壓力極大。' },
+        { name: '弱側大範圍轉移', desc: '連續從左底角大轉移到右底角，會迅速消耗防守者的體能。' }
+      ],
+      scenarios: [
+        {
+          label: '1. 初始落位',
+          ballOwner: 'O1',
+          offense: {
+            O1: [300, 336], O2: [122, 272], O3: [478, 272], O4: [96, 102], O5: [504, 102]
+          },
+          defense: {
+            X1: [300, 294], X2: [188, 252], X3: [412, 252], X4: [228, 120], X5: [372, 120]
+          },
+          zones: [
+            { id: 'X1', pts: '235,230 365,230 365,355 235,355', fill: '#0ea5e9' },
+            { id: 'X2', pts: '80,195 235,195 235,325 80,325', fill: '#3b82f6' },
+            { id: 'X3', pts: '365,195 520,195 520,325 365,325', fill: '#2563eb' },
+            { id: 'X4', pts: '105,55 300,55 300,195 105,195', fill: '#1d4ed8' },
+            { id: 'X5', pts: '300,55 495,55 495,195 300,195', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 88, cy: 96, rx: 32, ry: 26, label: '底角空檔' },
+            { type: 'ellipse', cx: 512, cy: 96, rx: 32, ry: 26, label: '底角空檔' }
+          ],
+          explain: {
+            state: '球在弧頂 O1，3-2 聯防將三個防守者都部署在三分線附近。',
+            rotate: 'X1 正面鎖定弧頂；X2/X3 平行封鎖左右 45° 翼位；X4/X5 兩名大個子守左右低位。',
+            shout: '「外線貼住！不給輕鬆出手！注意底角！」',
+            risk: '兩側底角與禁區深度是 3-2 最大的先天弱點。'
+          }
+        },
+        {
+          label: '2. 球傳左 45°',
+          ballOwner: 'O2',
+          offense: {
+            O1: [300, 336], O2: [122, 270], O3: [478, 272], O4: [92, 102], O5: [498, 108]
+          },
+          defense: {
+            X2: [152, 248], X1: [252, 250], X3: [358, 224], X4: [176, 126], X5: [302, 110]
+          },
+          zones: [
+            { id: 'X2', pts: '75,190 225,190 225,320 75,320', fill: '#3b82f6' },
+            { id: 'X1', pts: '205,205 325,205 325,330 205,330', fill: '#0ea5e9' },
+            { id: 'X3', pts: '310,175 460,175 460,295 310,295', fill: '#2563eb' },
+            { id: 'X4', pts: '75,55 245,55 245,190 75,190', fill: '#1d4ed8' },
+            { id: 'X5', pts: '245,55 435,55 435,180 245,180', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 90, cy: 98, rx: 30, ry: 25, label: '左底角' },
+            { type: 'ellipse', cx: 498, cy: 108, rx: 32, ry: 25, label: '弱側底角' }
+          ],
+          explain: {
+            state: '球傳向左 45° O2。',
+            rotate: 'X2 撲防持球；X1 退移左肘位防中路回傳；X3 收縮右肘位/罰球線上方防橫傳轉移；X4 警惕左底角/短角；X5 獨守籃框正中。',
+            shout: '「左翼我壓！」「X5 顧中間！」「注意轉移！」',
+            risk: '若球直接吊向弱側底角 O5，後排與 X3 的橫移壓力極大。'
+          }
+        },
+        {
+          label: '3. 球傳右底角（危險！）',
+          ballOwner: 'O5',
+          offense: {
+            O1: [305, 336], O2: [128, 276], O3: [466, 256], O4: [110, 114], O5: [508, 98]
+          },
+          defense: {
+            X5: [478, 102], X3: [414, 178], X1: [308, 224], X4: [306, 102], X2: [216, 162]
+          },
+          zones: [
+            { id: 'X5', pts: '418,45 555,45 555,180 418,180', fill: '#1e40af' },
+            { id: 'X3', pts: '358,135 505,135 505,260 358,260', fill: '#2563eb' },
+            { id: 'X1', pts: '235,175 375,175 375,305 235,305', fill: '#0ea5e9' },
+            { id: 'X4', pts: '185,55 375,55 375,165 185,165', fill: '#1d4ed8' },
+            { id: 'X2', pts: '105,105 255,105 255,235 105,235', fill: '#3b82f6' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 306, cy: 132, rx: 40, ry: 30, label: '禁區單核護框' },
+            { type: 'ellipse', cx: 112, cy: 114, rx: 32, ry: 24, label: '弱側空檔' }
+          ],
+          explain: {
+            state: '3-2 最危險局面！球傳入右底角 O5。',
+            rotate: 'X5 被迫拉出撲防右底角；X3 快速下滑封堵右翼/短角回傳；X1 退守罰球線中央；X4 獨自橫移保護整個籃下；X2 必須深縮回左低位/罰球線協助搶板與防空切。',
+            shout: '「我出去了！」「X2 縮進來搶板！」「快幫籃下！」',
+            risk: '籃下保護瞬間變薄，若 X2 沒能及時深縮，弱側空切與進攻籃板都會失守。'
+          }
+        },
+        {
+          label: '4. 弧頂擋拆與高壓外圍',
+          ballOwner: 'O1',
+          offense: {
+            O1: [300, 326], O2: [126, 268], O3: [474, 268], O4: [248, 294], O5: [400, 128]
+          },
+          defense: {
+            X1: [300, 292], X2: [204, 250], X3: [402, 248], X4: [236, 134], X5: [364, 128]
+          },
+          zones: [
+            { id: 'X1', pts: '235,230 365,230 365,345 235,345', fill: '#0ea5e9' },
+            { id: 'X2', pts: '95,190 245,190 245,315 95,315', fill: '#3b82f6' },
+            { id: 'X3', pts: '355,190 505,190 505,315 355,315', fill: '#2563eb' },
+            { id: 'X4', pts: '140,60 300,60 300,195 140,195', fill: '#1d4ed8' },
+            { id: 'X5', pts: '300,60 460,60 460,195 300,195', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 300, cy: 310, rx: 35, ry: 22, label: '高壓逼迫' }
+          ],
+          explain: {
+            state: '進攻方試圖在弧頂發動擋拆（O4 上提掩護 O1）。',
+            rotate: '3-2 憑藉前排三人優勢，X1 與 X2 可以迅速交接或夾擊持球者，逼迫對手停球或發生失誤，直接發動快攻反擊！',
+            shout: '「左邊掩護！」「交接好！逼他回傳！」',
+            risk: '若 X4/X5 沒有同時看好順下者（Roller），有可能漏掉中路直塞。'
+          }
+        },
+        {
+          label: '5. 內線塞球與籃板壓力',
+          ballOwner: 'O4',
+          offense: {
+            O1: [300, 338], O2: [122, 268], O3: [478, 268], O4: [232, 134], O5: [370, 118]
+          },
+          defense: {
+            X1: [300, 278], X2: [184, 240], X3: [414, 240], X4: [228, 118], X5: [332, 114]
+          },
+          zones: [
+            { id: 'X4', pts: '165,55 305,55 305,185 165,185', fill: '#1d4ed8' },
+            { id: 'X5', pts: '285,55 425,55 425,185 285,185', fill: '#1e40af' },
+            { id: 'X2', pts: '80,185 225,185 225,305 80,305', fill: '#3b82f6' },
+            { id: 'X3', pts: '375,185 520,185 520,305 375,305', fill: '#2563eb' },
+            { id: 'X1', pts: '230,215 370,215 370,335 230,335', fill: '#0ea5e9' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 232, cy: 134, rx: 32, ry: 26, label: '低位單打' },
+            { type: 'ellipse', cx: 370, cy: 118, rx: 32, ry: 26, label: '弱側籃板' }
+          ],
+          explain: {
+            state: '球成功塞入左低位 O4，雙塔內線同時在禁區卡位。',
+            rotate: '後排 X4 頂防、X5 必須兼顧弱側 O5 與籃板，此時外圍三人難以即時回縮包夾。',
+            shout: '「低位頂住！」「前排下來一個人夾！」',
+            risk: '遇到內線雙塔強隊時，3-2 很容易被硬吃禁區並失去防守籃板。'
+          }
+        }
+      ]
+    },
+
+    'box1': {
+      name: 'Box-and-One（一盯四聯）',
+      badge: '鎖死王牌・奇兵戰術',
+      shortTag: 'Box-1',
+      stats: [
+        { label: '內線護框', value: 7, color: '#38bdf8' },
+        { label: '外線壓迫', value: 6, color: '#60a5fa' },
+        { label: '防突破力', value: 7, color: '#34d399' },
+        { label: '籃板保護', value: 7, color: '#fbbf24' },
+        { label: '輪轉難度', value: 7, color: '#a78bfa' },
+        { label: '王牌限制', value: 10, color: '#f59e0b' }
+      ],
+      mantras: [
+        '追防者（Chaser）的眼中只有王牌 O1，絕不去協防其他四人！',
+        'Box 四人維持正方形輪轉，用「4 守 4」封鎖其餘角色球員。',
+        '王牌繞掩護時，追防者死纏擠過不換防，Box 內線絕對不要跟出去錯位。'
+      ],
+      roles: [
+        { id: 'X1', title: 'X1 追防者 Chaser（盯人）', base: '貼身阻絕王牌 O1', look: '只看王牌 O1，切斷接球路線，絕不協防', shout: '「王牌交給我！你們打 4 守 4！」', isChaser: true },
+        { id: 'X2', title: 'X2 Box 左上（高位肘位）', base: '左肘位', look: '負責左翼與弧頂左側，球在右時退中路', shout: '「左邊我有！別理 O1！」' },
+        { id: 'X3', title: 'X3 Box 右上（高位肘位）', base: '右肘位', look: '負責右翼與弧頂右側，球在左時退中路', shout: '「右邊我有！保持正方形！」' },
+        { id: 'X4', title: 'X4 Box 左下（低位左側）', base: '左低位', look: '護框與左底角警戒，幫追防者擋住視野', shout: '「左邊掩護！Chaser 擠過來！」' },
+        { id: 'X5', title: 'X5 Box 右下（低位右側）', base: '右低位', look: '護框與右底角警戒，守籃板與短角', shout: '「右邊護框！不要放空籃下！」' }
+      ],
+      donts: [
+        'Chaser X1 看到其他進攻者切入就忍不住去協防，結果漏掉王牌 O1 投進三分。',
+        '王牌 O1 繞掩護時，Box 的防守者隨便換防，結果變成大個子在三分線單防王牌。',
+        'Box 四人因為球一直在轉移而拉成一團，失去正方形的覆蓋平衡。'
+      ],
+      dos: [
+        '全隊在場上必須明確說出：「掩護來了！Chaser 擠過！」',
+        'X1 要用體能與繞前阻絕讓王牌 O1 根本「接不到球」，而不只是等他接球再守。',
+        'Box 四人堅守陣地，放給對手命中率最差的角色球員去投，切斷他們與王牌的連線。'
+      ],
+      counters: [
+        { name: '連續無球掩護 Staggered Screen', desc: '連續為王牌設下雙掩護或三掩護，考驗 Chaser X1 的擠過能力與體能。' },
+        { name: '王牌拉邊打 4 打 4', desc: '把王牌站到超遠三分線外拉走 X1，其餘四名隊友在另一側進行 4 打 4 超載進攻。' },
+        { name: '角色球員挺身而出', desc: '如果其他四人能穩定命中底角與側翼空檔三分，Box-and-One 就會被迫放棄。' }
+      ],
+      scenarios: [
+        {
+          label: '1. 初始落位',
+          ballOwner: 'O2',
+          offense: {
+            O1: [478, 260], O2: [300, 336], O3: [128, 272], O4: [108, 108], O5: [494, 108]
+          },
+          defense: {
+            X1: [452, 268], X2: [236, 246], X3: [364, 246], X4: [236, 122], X5: [364, 122]
+          },
+          zones: [
+            { id: 'X2', pts: '140,190 298,190 298,315 140,315', fill: '#3b82f6' },
+            { id: 'X3', pts: '302,190 455,190 455,315 302,315', fill: '#2563eb' },
+            { id: 'X4', pts: '125,60 298,60 298,188 125,188', fill: '#1d4ed8' },
+            { id: 'X5', pts: '302,60 475,60 475,188 302,188', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 300, cy: 336, rx: 32, ry: 20, label: '角色球員控球' },
+            { type: 'ellipse', cx: 108, cy: 108, rx: 30, ry: 24, label: '弱側底角' }
+          ],
+          explain: {
+            state: '對方王牌射手 O1（星號徽章）位於右翼，由 X1 專責貼身盯人（金色發光環＋盯字徽章）。',
+            rotate: 'X2/X3/X4/X5 組成標準正方形「Box 四角聯防」，X1 完全不看球，死貼阻絕 O1 接球。',
+            shout: '「Box-and-One！O1 交給我！你們打 4 守 4！」',
+            risk: '由於 X1 脫離區域聯防，其餘四人必須承擔兩側底角與外線的輪轉壓力。'
+          }
+        },
+        {
+          label: '2. 王牌繞掩護 Step 1',
+          ballOwner: 'O2',
+          offense: {
+            O1: [426, 200], O2: [300, 336], O3: [128, 272], O4: [248, 148], O5: [364, 178]
+          },
+          defense: {
+            X1: [404, 214], X2: [236, 246], X3: [358, 248], X4: [232, 118], X5: [358, 116]
+          },
+          zones: [
+            { id: 'X2', pts: '140,190 298,190 298,315 140,315', fill: '#3b82f6' },
+            { id: 'X3', pts: '302,190 455,190 455,315 302,315', fill: '#2563eb' },
+            { id: 'X4', pts: '125,60 298,60 298,188 125,188', fill: '#1d4ed8' },
+            { id: 'X5', pts: '302,60 475,60 475,188 302,188', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 364, cy: 178, rx: 32, ry: 22, label: '掩護牆' }
+          ],
+          explain: {
+            state: '進攻方啟動無球掩護：O5 上提掩護，王牌 O1 準備切向右側空位。',
+            rotate: 'X1 緊貼擠過掩護（Fighting through），Box 四人維持四角站位絕不被拉亂，也不隨便換防。',
+            shout: '「右邊掩護！Chaser 繞前擠過！不換防！」',
+            risk: '若 X1 被掩護牆卡死，王牌 O1 就會獲得接球即投（Catch & Shoot）的黃金瞬間。'
+          }
+        },
+        {
+          label: '3. 王牌繞掩護 Step 2',
+          ballOwner: 'O2',
+          offense: {
+            O1: [502, 112], O2: [300, 336], O3: [128, 272], O4: [248, 148], O5: [406, 198]
+          },
+          defense: {
+            X1: [478, 120], X2: [236, 246], X3: [368, 248], X4: [232, 118], X5: [364, 116]
+          },
+          zones: [
+            { id: 'X2', pts: '140,190 298,190 298,315 140,315', fill: '#3b82f6' },
+            { id: 'X3', pts: '302,190 455,190 455,315 302,315', fill: '#2563eb' },
+            { id: 'X4', pts: '125,60 298,60 298,188 125,188', fill: '#1d4ed8' },
+            { id: 'X5', pts: '302,60 475,60 475,188 302,188', fill: '#1e40af' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 502, cy: 112, rx: 32, ry: 25, label: '底角追纏' }
+          ],
+          explain: {
+            state: '王牌 O1 繞過掩護切向右底角，企圖甩開追防者。',
+            rotate: 'X1 持續貼身追纏至底角，完全切斷傳球路線；Box 四人原地保持站位，由 X3/X5 準備接應對球施壓但不放錯位。',
+            shout: '「我跟到底角！」「禁區穩住，沒事！」',
+            risk: '追防者 X1 體能消耗極快，下半場必須適時輪換體力充沛的隊友接手。'
+          }
+        },
+        {
+          label: '4. 球在角色球員右翼',
+          ballOwner: 'O3',
+          offense: {
+            O1: [110, 108], O2: [300, 336], O3: [472, 266], O4: [250, 134], O5: [488, 104]
+          },
+          defense: {
+            X1: [134, 118], X2: [302, 232], X3: [414, 248], X4: [262, 112], X5: [396, 120]
+          },
+          zones: [
+            { id: 'X3', pts: '345,190 510,190 510,320 345,320', fill: '#2563eb' },
+            { id: 'X2', pts: '185,180 355,180 355,305 185,305', fill: '#3b82f6' },
+            { id: 'X5', pts: '335,55 510,55 510,185 335,185', fill: '#1e40af' },
+            { id: 'X4', pts: '175,55 345,55 345,175 175,175', fill: '#1d4ed8' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 488, cy: 104, rx: 32, ry: 25, label: '右底角空檔' },
+            { type: 'ellipse', cx: 300, cy: 336, rx: 34, ry: 20, label: '弧頂空檔' }
+          ],
+          explain: {
+            state: '角色球員 O3 在右翼持球，王牌 O1 則拉到最遠的左底角休息牽制。',
+            rotate: 'Box 的 X3 撲出對球施壓；X2 收縮中路；X5 守右底角與低位；X4 護框。此時 X1 依然絕不去協防，死盯無球的 O1！',
+            shout: '「X1 絕對不要幫！」「Box 右邊撲出來！」',
+            risk: '考驗角色球員的把握度——我們賭其他四人投不進！'
+          }
+        },
+        {
+          label: '5. 王牌拉邊 4 打 4 超載',
+          ballOwner: 'O3',
+          offense: {
+            O1: [76, 268], O2: [300, 336], O3: [480, 260], O4: [368, 152], O5: [506, 98]
+          },
+          defense: {
+            X1: [102, 262], X2: [288, 240], X3: [426, 242], X4: [292, 114], X5: [428, 108]
+          },
+          zones: [
+            { id: 'X3', pts: '360,190 520,190 520,315 360,315', fill: '#2563eb' },
+            { id: 'X5', pts: '375,55 540,55 540,185 375,185', fill: '#1e40af' },
+            { id: 'X2', pts: '205,185 365,185 365,305 205,305', fill: '#3b82f6' },
+            { id: 'X4', pts: '205,55 375,55 375,180 205,180', fill: '#1d4ed8' }
+          ],
+          threats: [
+            { type: 'ellipse', cx: 506, cy: 98, rx: 32, ry: 25, label: '4 打 4 底角' },
+            { type: 'ellipse', cx: 300, cy: 336, rx: 36, ry: 22, label: '頂弧空檔' }
+          ],
+          explain: {
+            state: '進攻方利用王牌 O1 遠離戰圈拉走 X1，右側形成純粹的 4 打 4 超載。',
+            rotate: 'X3/X5/X2/X4 必須承受右翼、右底角、右肘位三個進攻點的連續轉移球。',
+            shout: '「全部往右移！」「X4 隨時補籃下！」',
+            risk: '若其他四人默契極佳、連續傳導找到底角 O5，Box-and-One 就會露出弱點。'
+          }
+        }
+      ]
+    }
+  };
+
+  /* =========================================================
+     2. 互動防守判斷小測驗（8 題）
+     ========================================================= */
+  const QUIZ_DATA = [
+    {
+      q: '1. 在 2-3 聯防中，進攻方最常利用哪一個「黃金死角」接球策應、投籃與傳切？',
+      opts: ['中圈附近', '罰球線中央（High Post）', '己方底線後方', '三分線兩步外的弧頂'],
+      ans: 1,
+      explain: '2-3 聯防兩名前衛偏外圍、三名內線坐鎮籃底，罰球線中央（High Post）剛好位於前後兩排的空隙中，是最著名的死角。',
+      demo: { def: '23', scn: 3 }
+    },
+    {
+      q: '2. 2-1-2 聯防與 2-3 聯防最大的站位差異是什麼？',
+      opts: ['2-1-2 中鋒上提到罰球線與禁區中央', '2-1-2 完全沒有後排防守者', '2-3 只能用來防三分球', '2-1-2 需要一名球員全場盯人'],
+      ans: 0,
+      explain: '2-1-2 的「1」正是中鋒站上罰球線中央，更能保護 High Post，但後排少了中間人，兩側底角需要更大距離的橫移補防。',
+      demo: { def: '212', scn: 0 }
+    },
+    {
+      q: '3. 在 2-3 聯防下，當球傳到右底角時，正確的第一時間輪轉組合是什麼？',
+      opts: ['X1 衝去右底角，X4 原地不動', 'X4 衝出撲防右底角，X5 橫移頂住右低位', '五個人同時擠向籃框正下方', 'X3 衝去右底角，X5 留在原地'],
+      ans: 1,
+      explain: '標準鐘擺輪轉：右底線 X4 撲出底角三分、中鋒 X5 橫移補防右低位防切入塞球、弱側 X3 收到籃框正中護框。',
+      demo: { def: '23', scn: 2 }
+    },
+    {
+      q: '4. 面對擁有多名精準三分射手的外線型球隊，下列哪種聯防最具壓迫優勢？',
+      opts: ['2-3 聯防', '3-2 聯防', '全部縮在禁區不出去', '只派兩人防守'],
+      ans: 1,
+      explain: '3-2 聯防前排有三人（弧頂＋兩翼），能強力壓迫外線三分、干擾傳球並製造快攻反擊。',
+      demo: { def: '32', scn: 0 }
+    },
+    {
+      q: '5. 3-2 聯防在下列哪個情境下最危險、籃下護框壓力最大？',
+      opts: ['球停在弧頂', '球傳到右底角，迫使後排大個子 X5 拉出撲防', '對手在自己半場運球', '對手被犯規站上罰球線'],
+      ans: 1,
+      explain: '3-2 後排只有 X4/X5 兩人，一旦其中一人被迫拉出去撲防底角，禁區內就只剩一人，必須靠弱側翼位深縮協助搶板。',
+      demo: { def: '32', scn: 2 }
+    },
+    {
+      q: '6. 執行 Box-and-One（一盯四聯）時，專責盯防對方王牌的追防者（Chaser X1）最重要的鐵律是？',
+      opts: ['看到其他進攻者切入就立刻協防', '完全不看球，只死貼阻絕王牌接球，絕不協防', '自己去守罰球線中央', '王牌繞掩護時直接放掉不跟'],
+      ans: 1,
+      explain: 'Chaser 的唯一任務就是徹底讓王牌拿不到球或無法舒適出手；一旦忍不住去協防其他四人，Box-and-One 就會立刻破功。',
+      demo: { def: 'box1', scn: 3 }
+    },
+    {
+      q: '7. 當對方只有一名超級球星扛起全隊超過 40% 得分時，教練最常祭出哪一種奇兵陣型？',
+      opts: ['3-2 聯防', '2-1-2 聯防', 'Box-and-One（一盯四聯）', '放棄防守只拚進攻'],
+      ans: 2,
+      explain: 'Box-and-One 正是為「單核球隊」量身打造的戰術，如 2019 NBA 總決賽暴龍隊就曾用它來封鎖 Stephen Curry。',
+      demo: { def: 'box1', scn: 0 }
+    },
+    {
+      q: '8. 針對聯防的「強側超載（Overload）」戰術，進攻方主要是透過什麼方式製造空檔？',
+      opts: ['在同一側塞進 3 名進攻者，讓防守方陷入局部以少守多', '全部球員站在中圈', '讓五個人全部擠在罰球圈裡', '完全不傳球直接遠投'],
+      ans: 0,
+      explain: 'Overload 在強側同時放置弧頂、翼位與底角三人，迫使聯防一側疲於奔命，從而在底角或大轉移弱側創造大空檔。',
+      demo: { def: '212', scn: 4 }
+    }
+  ];
+
+  /* =========================================================
+     3. 全域狀態與 DOM 參照
+     ========================================================= */
+  let currentDef = '212';
+  let currentScn = 0;
+  let prevDefense = null;
+  let selectedPlayer = null; // e.g. 'X1', 'O1'
+  let autoTimer = null;
+  let isSandbox = false;
+  let quizAnswers = {};
+
+  // 當前實際顯示座標（沙盤拖曳用）
+  let liveOffense = {};
+  let liveDefense = {};
+  let liveBallOwner = 'O1';
+  let liveBallPos = [300, 328];
+
+  const els = {
+    svg: document.getElementById('courtSvg'),
+    layerZones: document.getElementById('layerZones'),
+    layerThreats: document.getElementById('layerThreats'),
+    layerSideLine: document.getElementById('layerSideLine'),
+    layerLabels: document.getElementById('layerLabels'),
+    layerTrails: document.getElementById('layerTrails'),
+    layerOffense: document.getElementById('layerOffense'),
+    layerDefense: document.getElementById('layerDefense'),
+    ballGroup: document.getElementById('ballGroup'),
+    sideSplitLine: document.getElementById('sideSplitLine'),
+    strongTagBg: document.getElementById('strongTagBg'),
+    strongTagText: document.getElementById('strongTagText'),
+    weakTagBg: document.getElementById('weakTagBg'),
+    weakTagText: document.getElementById('weakTagText'),
+    boardTitle: document.getElementById('boardTitle'),
+    boardBadge: document.getElementById('boardBadge'),
+    infoDefTag: document.getElementById('infoDefTag'),
+    scenarioStrip: document.getElementById('scenarioStrip'),
+    sandboxBanner: document.getElementById('sandboxBanner'),
+    selectedPlayerCard: document.getElementById('selectedPlayerCard'),
+    expState: document.getElementById('expState'),
+    expRotate: document.getElementById('expRotate'),
+    expShout: document.getElementById('expShout'),
+    expRisk: document.getElementById('expRisk'),
+    statBars: document.getElementById('statBars'),
+    mantraList: document.getElementById('mantraList'),
+    roleList: document.getElementById('roleList'),
+    dontList: document.getElementById('dontList'),
+    doList: document.getElementById('doList'),
+    counterList: document.getElementById('counterList'),
+    btnPrev: document.getElementById('btnPrev'),
+    btnPlay: document.getElementById('btnPlay'),
+    btnNext: document.getElementById('btnNext'),
+    btnReset: document.getElementById('btnReset'),
+    speedSelect: document.getElementById('speedSelect'),
+    chkZones: document.getElementById('chkZones'),
+    chkTrails: document.getElementById('chkTrails'),
+    chkThreats: document.getElementById('chkThreats'),
+    chkSideLine: document.getElementById('chkSideLine'),
+    chkLabels: document.getElementById('chkLabels'),
+    chkSandbox: document.getElementById('chkSandbox'),
+    chkAutoFollow: document.getElementById('chkAutoFollow'),
+    quizGrid: document.getElementById('quizGrid'),
+    quizScoreText: document.getElementById('quizScoreText'),
+    btnResetQuiz: document.getElementById('btnResetQuiz')
+  };
+
+  function clonePosMap(obj) {
+    const res = {};
+    for (const k in obj) res[k] = [obj[k][0], obj[k][1]];
+    return res;
+  }
+
+  /* =========================================================
+     4. 初始化與切換邏輯
+     ========================================================= */
+  function initTabs() {
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.def;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        if (target === 'compare') {
+          document.getElementById('compareSection').scrollIntoView({ behavior: 'smooth' });
+          return;
+        }
+        stopAutoPlay();
+        selectedPlayer = null;
+        currentDef = target;
+        currentScn = 0;
+        prevDefense = null;
+        renderAll(true);
+      });
+    });
+  }
+
+  function renderAll(resetPositions) {
+    const def = DEFENSES[currentDef];
+    els.boardTitle.textContent = def.name + '互動半場';
+    els.boardBadge.textContent = def.badge;
+    els.infoDefTag.textContent = def.shortTag;
+
+    renderScenarioButtons();
+    renderInfoPanel();
+    loadScenario(currentScn, resetPositions);
+  }
+
+  function renderScenarioButtons() {
+    const def = DEFENSES[currentDef];
+    els.scenarioStrip.innerHTML = '';
+    def.scenarios.forEach((scn, idx) => {
+      const b = document.createElement('button');
+      b.className = 'scn-btn' + (idx === currentScn ? ' active' : '');
+      b.textContent = scn.label;
+      b.addEventListener('click', () => {
+        stopAutoPlay();
+        loadScenario(idx, true);
+      });
+      els.scenarioStrip.appendChild(b);
+    });
+  }
+
+  function renderInfoPanel() {
+    const def = DEFENSES[currentDef];
+
+    // 六維能力
+    els.statBars.innerHTML = def.stats.map(s => `
+      <div class="stat-row">
+        <span class="stat-label">${s.label}</span>
+        <div class="stat-track"><div class="stat-fill" style="width:${s.value * 10}%;background:${s.color};"></div></div>
+        <span class="stat-val">${s.value}</span>
+      </div>
+    `).join('');
+
+    // 口訣
+    els.mantraList.innerHTML = def.mantras.map((m, i) => `
+      <div class="mantra-item">
+        <span class="mantra-num">${i + 1}</span>
+        <span>${m}</span>
+      </div>
+    `).join('');
+
+    // 位置學習指引
+    els.roleList.innerHTML = def.roles.map(r => `
+      <div class="role-item ${selectedPlayer === r.id ? 'active' : ''}" data-role="${r.id}">
+        <div class="role-item-head">
+          <span>${r.title}</span>
+          ${r.isChaser ? '<span class="badge warn">盯人 Chaser</span>' : '<span class="badge">聯防區域</span>'}
+        </div>
+        <p><strong>站位基準：</strong>${r.base}</p>
+        <p><strong>眼睛看哪：</strong>${r.look}</p>
+        <p><strong>溝通暗號：</strong>${r.shout}</p>
+      </div>
+    `).join('');
+
+    els.roleList.querySelectorAll('.role-item').forEach(el => {
+      el.addEventListener('click', () => {
+        selectPlayer(el.dataset.role);
+      });
+    });
+
+    // 錯誤 vs 正確
+    els.dontList.innerHTML = def.donts.map(t => `<li>${t}</li>`).join('');
+    els.doList.innerHTML = def.dos.map(t => `<li>${t}</li>`).join('');
+
+    // 進攻破解
+    els.counterList.innerHTML = def.counters.map(c => `
+      <div class="counter-item"><b>${c.name}：</b>${c.desc}</div>
+    `).join('');
+  }
+
+  function loadScenario(idx, animateTrail) {
+    const def = DEFENSES[currentDef];
+    if (prevDefense === null) {
+      prevDefense = clonePosMap(def.scenarios[idx].defense);
+    } else if (animateTrail) {
+      prevDefense = clonePosMap(liveDefense);
+    }
+
+    currentScn = idx;
+    const scn = def.scenarios[idx];
+
+    document.querySelectorAll('.scn-btn').forEach((b, i) => {
+      b.classList.toggle('active', i === currentScn);
+    });
+
+    liveOffense = clonePosMap(scn.offense);
+    liveDefense = clonePosMap(scn.defense);
+    liveBallOwner = scn.ballOwner;
+    liveBallPos = [liveOffense[liveBallOwner][0], liveOffense[liveBallOwner][1]];
+
+    els.expState.textContent = scn.explain.state;
+    els.expRotate.textContent = scn.explain.rotate;
+    els.expShout.textContent = scn.explain.shout;
+    els.expRisk.textContent = scn.explain.risk;
+
+    drawCourtElements(scn);
+    updateSelectedCard();
+  }
+
+  /* =========================================================
+     5. SVG 繪製：責任區、熱區、強弱側、軌跡、球員、籃球
+     ========================================================= */
+  function createSvgEl(tag, attrs = {}) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function drawCourtElements(scn) {
+    // 1. 聯防責任區
+    els.layerZones.innerHTML = '';
+    if (els.chkZones.checked && scn && scn.zones) {
+      scn.zones.forEach(z => {
+        const isSel = selectedPlayer === z.id;
+        const poly = createSvgEl('polygon', {
+          points: z.pts,
+          fill: z.fill,
+          'fill-opacity': isSel ? '0.42' : '0.18',
+          stroke: isSel ? '#fde047' : z.fill,
+          'stroke-width': isSel ? '2.5' : '1.4',
+          'stroke-opacity': isSel ? '0.95' : '0.5',
+          class: 'zone-poly'
+        });
+        els.layerZones.appendChild(poly);
+      });
+    }
+
+    // 2. 威脅 / 空檔熱區
+    els.layerThreats.innerHTML = '';
+    if (els.chkThreats.checked && scn && scn.threats) {
+      scn.threats.forEach(t => {
+        const e = createSvgEl('ellipse', {
+          cx: t.cx, cy: t.cy, rx: t.rx, ry: t.ry,
+          fill: '#ef4444', stroke: '#fca5a5', 'stroke-width': '1.8',
+          'stroke-dasharray': '5 4',
+          class: 'threat-pulse'
+        });
+        els.layerThreats.appendChild(e);
+        const lbl = createSvgEl('text', {
+          x: t.cx, y: t.cy + 4,
+          'text-anchor': 'middle',
+          fill: '#fef2f2',
+          'font-size': '10',
+          'font-weight': '800',
+          filter: 'url(#softShadow)'
+        });
+        lbl.textContent = t.label;
+        els.layerThreats.appendChild(lbl);
+      });
+    }
+
+    // 3. 強弱側分界線
+    updateSideLine();
+
+    // 4. 場地標註
+    els.layerLabels.style.display = els.chkLabels.checked ? 'block' : 'none';
+
+    // 5. 防守移動軌跡箭頭
+    els.layerTrails.innerHTML = '';
+    if (els.chkTrails.checked && prevDefense) {
+      Object.keys(liveDefense).forEach(id => {
+        const from = prevDefense[id];
+        const to = liveDefense[id];
+        if (!from || !to) return;
+        const dx = to[0] - from[0];
+        const dy = to[1] - from[1];
+        const dist = Math.hypot(dx, dy);
+        if (dist < 10) return;
+        const isChaser = currentDef === 'box1' && id === 'X1';
+        const line = createSvgEl('line', {
+          x1: from[0], y1: from[1],
+          x2: to[0] - (dx / dist) * 18,
+          y2: to[1] - (dy / dist) * 18,
+          stroke: isChaser ? '#f59e0b' : '#38bdf8',
+          'stroke-width': '2.4',
+          'stroke-dasharray': '6 4',
+          'marker-end': isChaser ? 'url(#arrowGold)' : 'url(#arrowBlue)',
+          opacity: '0.88'
+        });
+        els.layerTrails.appendChild(line);
+      });
+    }
+
+    // 6. 進攻球員 O1–O5
+    ensurePlayerNodes();
+    updateAllTransforms();
+  }
+
+  function ensurePlayerNodes() {
+    if (els.layerOffense.children.length === 0) {
+      ['O1', 'O2', 'O3', 'O4', 'O5'].forEach(id => {
+        const g = createSvgEl('g', {
+          class: 'player-node',
+          id: 'node_' + id,
+          'data-id': id,
+          filter: 'url(#softShadow)'
+        });
+        const hit = createSvgEl('circle', { class: 'hit-ring', r: '21', fill: '#f97316', opacity: '0' });
+        const body = createSvgEl('circle', { r: '15.5', fill: '#ea580c', stroke: '#fff7ed', 'stroke-width': '2.2' });
+        const txt = createSvgEl('text', {
+          y: '4.5', 'text-anchor': 'middle', fill: '#fff', 'font-size': '11.5', 'font-weight': '800'
+        });
+        txt.textContent = id;
+
+        // 王牌星號徽章 (僅 O1 在 Box-and-One 顯示)
+        const star = createSvgEl('g', { id: 'star_' + id, transform: 'translate(13,-13)', style: 'display:none;' });
+        star.appendChild(createSvgEl('circle', { r: '8', fill: '#f59e0b', stroke: '#fff', 'stroke-width': '1.2' }));
+        const stTxt = createSvgEl('text', { y: '3.5', 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '10', 'font-weight': '900' });
+        stTxt.textContent = '★';
+        star.appendChild(stTxt);
+
+        g.appendChild(hit);
+        g.appendChild(body);
+        g.appendChild(txt);
+        g.appendChild(star);
+        els.layerOffense.appendChild(g);
+
+        attachPlayerInteractions(g, id);
+      });
+    }
+
+    if (els.layerDefense.children.length === 0) {
+      ['X1', 'X2', 'X3', 'X4', 'X5'].forEach(id => {
+        const g = createSvgEl('g', {
+          class: 'player-node',
+          id: 'node_' + id,
+          'data-id': id,
+          filter: 'url(#softShadow)'
+        });
+        const hit = createSvgEl('circle', { class: 'hit-ring', r: '22', fill: '#38bdf8', opacity: '0' });
+        const chaserRing = createSvgEl('circle', {
+          id: 'chaserRing_' + id, r: '21', fill: 'none', stroke: '#f59e0b',
+          'stroke-width': '3.2', class: 'chaser-ring', style: 'display:none;'
+        });
+        const body = createSvgEl('circle', {
+          id: 'body_' + id, r: '15.5', fill: '#2563eb', stroke: '#eff6ff', 'stroke-width': '2.2'
+        });
+        const txt = createSvgEl('text', {
+          y: '4.5', 'text-anchor': 'middle', fill: '#fff', 'font-size': '11.5', 'font-weight': '800'
+        });
+        txt.textContent = id;
+
+        // 盯人徽章 (僅 X1 在 Box-and-One 顯示)
+        const tag = createSvgEl('g', { id: 'tag_' + id, transform: 'translate(14,-14)', style: 'display:none;' });
+        tag.appendChild(createSvgEl('circle', { r: '8.5', fill: '#f59e0b', stroke: '#fff', 'stroke-width': '1.2' }));
+        const tgTxt = createSvgEl('text', { y: '3.2', 'text-anchor': 'middle', fill: '#0f172a', 'font-size': '9', 'font-weight': '900' });
+        tgTxt.textContent = '盯';
+        tag.appendChild(tgTxt);
+
+        g.appendChild(hit);
+        g.appendChild(chaserRing);
+        g.appendChild(body);
+        g.appendChild(txt);
+        g.appendChild(tag);
+        els.layerDefense.appendChild(g);
+
+        attachPlayerInteractions(g, id);
+      });
+    }
+  }
+
+  function updateAllTransforms() {
+    Object.keys(liveOffense).forEach(id => {
+      const g = document.getElementById('node_' + id);
+      if (g) {
+        g.style.transform = `translate(${liveOffense[id][0]}px, ${liveOffense[id][1]}px)`;
+        g.classList.toggle('selected', selectedPlayer === id);
+      }
+      const star = document.getElementById('star_' + id);
+      if (star) star.style.display = (currentDef === 'box1' && id === 'O1') ? 'block' : 'none';
+    });
+
+    Object.keys(liveDefense).forEach(id => {
+      const g = document.getElementById('node_' + id);
+      if (g) {
+        g.style.transform = `translate(${liveDefense[id][0]}px, ${liveDefense[id][1]}px)`;
+        g.classList.toggle('selected', selectedPlayer === id);
+      }
+      const isChaser = (currentDef === 'box1' && id === 'X1');
+      const body = document.getElementById('body_' + id);
+      const cr = document.getElementById('chaserRing_' + id);
+      const tg = document.getElementById('tag_' + id);
+      if (body) body.setAttribute('fill', isChaser ? '#b45309' : '#2563eb');
+      if (cr) cr.style.display = isChaser ? 'block' : 'none';
+      if (tg) tg.style.display = isChaser ? 'block' : 'none';
+    });
+
+    // 籃球位置
+    els.ballGroup.style.transform = `translate(${liveBallPos[0] + 10}px, ${liveBallPos[1] - 10}px)`;
+    updateSideLine();
+  }
+
+  function updateSideLine() {
+    if (!els.chkSideLine.checked) {
+      els.layerSideLine.style.display = 'none';
+      return;
+    }
+    els.layerSideLine.style.display = 'block';
+    const ballX = liveBallPos[0];
+    const ballLeft = ballX <= 300;
+    els.sideSplitLine.setAttribute('x1', '300');
+    els.sideSplitLine.setAttribute('x2', '300');
+
+    if (ballLeft) {
+      els.strongTagBg.setAttribute('x', '110');
+      els.strongTagText.setAttribute('x', '168');
+      els.weakTagBg.setAttribute('x', '374');
+      els.weakTagText.setAttribute('x', '432');
+    } else {
+      els.strongTagBg.setAttribute('x', '374');
+      els.strongTagText.setAttribute('x', '432');
+      els.weakTagBg.setAttribute('x', '110');
+      els.weakTagText.setAttribute('x', '168');
+    }
+  }
+
+  /* =========================================================
+     6. 點擊檢視責任 + 自由拖曳沙盤 + 自動聯防跟隨
+     ========================================================= */
+  function selectPlayer(id) {
+    selectedPlayer = (selectedPlayer === id) ? null : id;
+    updateSelectedCard();
+    drawCourtElements(DEFENSES[currentDef].scenarios[currentScn]);
+    renderInfoPanel();
+  }
+
+  function updateSelectedCard() {
+    if (!selectedPlayer) {
+      els.selectedPlayerCard.classList.remove('visible', 'offense-sel', 'chaser-sel');
+      return;
+    }
+    const def = DEFENSES[currentDef];
+    const isOff = selectedPlayer.startsWith('O');
+    els.selectedPlayerCard.classList.add('visible');
+    els.selectedPlayerCard.classList.toggle('offense-sel', isOff);
+    els.selectedPlayerCard.classList.toggle('chaser-sel', currentDef === 'box1' && selectedPlayer === 'X1');
+
+    if (isOff) {
+      els.selectedPlayerCard.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong style="color:#fdba74;font-size:0.86rem;">進攻球員 ${selectedPlayer}${currentDef === 'box1' && selectedPlayer === 'O1' ? '（★ 王牌得分手）' : ''}</strong>
+          <button onclick="window._closeSel()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:0.85rem;">✕</button>
+        </div>
+        <div style="font-size:0.8rem;color:#e2e8f0;">
+          點擊非沙盤模式時可將球傳給此球員（目前持球者：<b>${liveBallOwner}</b>）；開啟「自由拖曳沙盤」後可隨意拖動位置測試無球掩護與空切。
+        </div>
+      `;
+    } else {
+      const role = def.roles.find(r => r.id === selectedPlayer) || { title: selectedPlayer, base: '-', look: '-', shout: '-' };
+      els.selectedPlayerCard.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <strong style="color:${role.isChaser ? '#fcd34d' : '#7dd3fc'};font-size:0.86rem;">${role.title}</strong>
+          <button onclick="window._closeSel()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:0.85rem;">✕</button>
+        </div>
+        <div style="font-size:0.79rem;color:#e2e8f0;">
+          <b>站位基準：</b>${role.base}｜<b>眼睛看哪：</b>${role.look}<br/>
+          <b>口令喊話：</b><span style="color:#fde68a;">${role.shout}</span>
+        </div>
+      `;
+    }
+  }
+  window._closeSel = () => { selectedPlayer = null; updateSelectedCard(); drawCourtElements(DEFENSES[currentDef].scenarios[currentScn]); renderInfoPanel(); };
+
+  function getSvgPoint(evt) {
+    const pt = els.svg.createSVGPoint();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+    pt.x = clientX;
+    pt.y = clientY;
+    const res = pt.matrixTransform(els.svg.getScreenCTM().inverse());
+    return [
+      Math.max(58, Math.min(542, res.x)),
+      Math.max(58, Math.min(505, res.y))
+    ];
+  }
+
+  function attachPlayerInteractions(g, id) {
+    let dragging = false;
+    let moved = false;
+
+    const onDown = (evt) => {
+      if (!isSandbox) return;
+      dragging = true;
+      moved = false;
+      g.classList.add('dragging');
+      evt.preventDefault();
+    };
+
+    const onMove = (evt) => {
+      if (!dragging || !isSandbox) return;
+      moved = true;
+      const [x, y] = getSvgPoint(evt);
+      if (id.startsWith('O')) {
+        liveOffense[id] = [x, y];
+        if (liveBallOwner === id) {
+          liveBallPos = [x, y];
+          if (els.chkAutoFollow.checked) applyAutoZoneFollow(x, y);
+        }
+        if (currentDef === 'box1' && id === 'O1' && els.chkAutoFollow.checked) {
+          // Chaser X1 緊跟王牌 O1
+          liveDefense.X1 = [x + (x > 300 ? -24 : 24), Math.max(66, y + 6)];
+        }
+      } else {
+        liveDefense[id] = [x, y];
+      }
+      updateAllTransforms();
+    };
+
+    const onUp = () => {
+      if (dragging) {
+        dragging = false;
+        g.classList.remove('dragging');
+      }
+    };
+
+    g.addEventListener('mousedown', onDown);
+    g.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+
+    g.addEventListener('click', (evt) => {
+      if (moved) return;
+      evt.stopPropagation();
+      selectPlayer(id);
+      // 若點擊進攻球員，在非沙盤狀態下順手模擬傳球給該位置
+      if (!isSandbox && id.startsWith('O')) {
+        liveBallOwner = id;
+        liveBallPos = [liveOffense[id][0], liveOffense[id][1]];
+        updateAllTransforms();
+      }
+    });
+  }
+
+  // 籃球單獨拖曳
+  (function initBallDrag() {
+    let dragging = false;
+    const onDown = (e) => {
+      if (!isSandbox) return;
+      dragging = true;
+      els.ballGroup.classList.add('dragging');
+      e.preventDefault();
+    };
+    const onMove = (e) => {
+      if (!dragging || !isSandbox) return;
+      const [x, y] = getSvgPoint(e);
+      liveBallPos = [x, y];
+      if (els.chkAutoFollow.checked) applyAutoZoneFollow(x, y);
+      updateAllTransforms();
+    };
+    const onUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      els.ballGroup.classList.remove('dragging');
+    };
+    els.ballGroup.addEventListener('mousedown', onDown);
+    els.ballGroup.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onUp);
+    window.addEventListener('touchend', onUp);
+  })();
+
+  // 沙盤：依據籃球座標 (bx, by) 幾何動態輪轉防守者
+  function applyAutoZoneFollow(bx, by) {
+    const dx = (bx - 300) / 220; // -1..1
+    const dy = (by - 180) / 180; // approx -0.6..1
+
+    if (currentDef === '212') {
+      liveDefense.X1 = [clamp(232 + dx * 65, 95, 295), clamp(248 + dy * 28, 185, 290)];
+      liveDefense.X2 = [clamp(368 + dx * 65, 305, 505), clamp(248 + dy * 28, 185, 290)];
+      liveDefense.X5 = [clamp(300 + dx * 72, 200, 400), clamp(178 + dy * 28, 118, 225)];
+      liveDefense.X3 = [clamp(215 + dx * 85, 76, 300), clamp(118 + Math.min(0, dy) * 20, 88, 165)];
+      liveDefense.X4 = [clamp(385 + dx * 85, 300, 524), clamp(118 + Math.min(0, dy) * 20, 88, 165)];
+    } else if (currentDef === '23') {
+      liveDefense.X1 = [clamp(242 + dx * 68, 95, 300), clamp(252 + dy * 24, 198, 286)];
+      liveDefense.X2 = [clamp(358 + dx * 68, 300, 505), clamp(252 + dy * 24, 198, 286)];
+      liveDefense.X3 = [clamp(188 + dx * 92, 76, 300), clamp(120 + Math.min(0, dy) * 18, 92, 160)];
+      liveDefense.X5 = [clamp(300 + dx * 88, 210, 390), clamp(118 + dy * 18, 96, 175)];
+      liveDefense.X4 = [clamp(412 + dx * 92, 300, 524), clamp(120 + Math.min(0, dy) * 18, 92, 160)];
+    } else if (currentDef === '32') {
+      liveDefense.X1 = [clamp(300 + dx * 55, 210, 390), clamp(280 + dy * 24, 215, 315)];
+      liveDefense.X2 = [clamp(188 + dx * 58, 90, 270), clamp(238 + dy * 28, 160, 280)];
+      liveDefense.X3 = [clamp(412 + dx * 58, 330, 510), clamp(238 + dy * 28, 160, 280)];
+      liveDefense.X4 = [clamp(228 + dx * 95, 80, 320), clamp(120 + Math.min(0, dy) * 20, 88, 165)];
+      liveDefense.X5 = [clamp(372 + dx * 95, 280, 520), clamp(120 + Math.min(0, dy) * 20, 88, 165)];
+    } else if (currentDef === 'box1') {
+      const o1 = liveOffense.O1 || [478, 260];
+      liveDefense.X1 = [clamp(o1[0] + (o1[0] > 300 ? -24 : 24), 66, 534), clamp(o1[1] + 6, 66, 480)];
+      liveDefense.X2 = [clamp(236 + dx * 55, 130, 310), clamp(246 + dy * 18, 195, 275)];
+      liveDefense.X3 = [clamp(364 + dx * 55, 290, 470), clamp(246 + dy * 18, 195, 275)];
+      liveDefense.X4 = [clamp(236 + dx * 58, 130, 310), clamp(122, 95, 155)];
+      liveDefense.X5 = [clamp(364 + dx * 58, 290, 470), clamp(122, 95, 155)];
+    }
+  }
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+  /* =========================================================
+     7. 播放控制與圖層開關
+     ========================================================= */
+  function stopAutoPlay() {
+    if (autoTimer) {
+      clearInterval(autoTimer);
+      autoTimer = null;
+    }
+    els.btnPlay.textContent = '▶ 自動播放';
+  }
+
+  function startAutoPlay() {
+    stopAutoPlay();
+    const speed = parseInt(els.speedSelect.value, 10) || 1800;
+    els.btnPlay.textContent = '⏸ 暫停播放';
+    autoTimer = setInterval(() => {
+      const len = DEFENSES[currentDef].scenarios.length;
+      loadScenario((currentScn + 1) % len, true);
+    }, speed);
+  }
+
+  els.btnPlay.addEventListener('click', () => {
+    if (autoTimer) stopAutoPlay();
+    else startAutoPlay();
+  });
+  els.btnPrev.addEventListener('click', () => {
+    stopAutoPlay();
+    const len = DEFENSES[currentDef].scenarios.length;
+    loadScenario((currentScn - 1 + len) % len, true);
+  });
+  els.btnNext.addEventListener('click', () => {
+    stopAutoPlay();
+    const len = DEFENSES[currentDef].scenarios.length;
+    loadScenario((currentScn + 1) % len, true);
+  });
+  els.btnReset.addEventListener('click', () => {
+    stopAutoPlay();
+    selectedPlayer = null;
+    loadScenario(0, true);
+  });
+  els.speedSelect.addEventListener('change', () => {
+    if (autoTimer) startAutoPlay();
+  });
+
+  [els.chkZones, els.chkTrails, els.chkThreats, els.chkSideLine, els.chkLabels].forEach(chk => {
+    chk.addEventListener('change', () => drawCourtElements(DEFENSES[currentDef].scenarios[currentScn]));
+  });
+
+  els.chkSandbox.addEventListener('change', () => {
+    isSandbox = els.chkSandbox.checked;
+    els.sandboxBanner.classList.toggle('show', isSandbox);
+    if (isSandbox) stopAutoPlay();
+  });
+
+  /* =========================================================
+     8. 渲染互動測驗
+     ========================================================= */
+  function renderQuiz() {
+    els.quizGrid.innerHTML = QUIZ_DATA.map((item, qi) => `
+      <div class="q-card" id="qCard_${qi}">
+        <div class="q-title">${item.q}</div>
+        <div class="q-opts">
+          ${item.opts.map((opt, oi) => `
+            <button class="q-opt" data-qi="${qi}" data-oi="${oi}">${String.fromCharCode(65 + oi)}. ${opt}</button>
+          `).join('')}
+        </div>
+        <div class="q-feedback" id="qFb_${qi}">
+          <div>${item.explain}</div>
+          <button class="demo-link-btn" data-def="${item.demo.def}" data-scn="${item.demo.scn}">▶ 在戰術板上示範這題</button>
+        </div>
+      </div>
+    `).join('');
+
+    els.quizGrid.querySelectorAll('.q-opt').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qi = Number(btn.dataset.qi);
+        const oi = Number(btn.dataset.oi);
+        if (quizAnswers[qi] !== undefined) return;
+        quizAnswers[qi] = oi;
+
+        const correct = QUIZ_DATA[qi].ans;
+        const card = document.getElementById('qCard_' + qi);
+        card.querySelectorAll('.q-opt').forEach((b, idx) => {
+          b.disabled = true;
+          if (idx === correct) b.classList.add('correct');
+          else if (idx === oi) b.classList.add('wrong');
+        });
+        document.getElementById('qFb_' + qi).classList.add('show');
+        updateQuizScore();
+      });
+    });
+
+    els.quizGrid.querySelectorAll('.demo-link-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = btn.dataset.def;
+        const s = Number(btn.dataset.scn);
+        stopAutoPlay();
+        currentDef = d;
+        currentScn = s;
+        prevDefense = null;
+        document.querySelectorAll('.tab-btn').forEach(tb => {
+          tb.classList.toggle('active', tb.dataset.def === d);
+        });
+        renderAll(true);
+        document.getElementById('workspaceSection').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    updateQuizScore();
+  }
+
+  function updateQuizScore() {
+    const answered = Object.keys(quizAnswers).length;
+    let score = 0;
+    Object.keys(quizAnswers).forEach(qi => {
+      if (quizAnswers[qi] === QUIZ_DATA[qi].ans) score++;
+    });
+    els.quizScoreText.textContent = `作答進度：${answered} / ${QUIZ_DATA.length} 題｜目前得分：${score} 分`;
+  }
+
+  els.btnResetQuiz.addEventListener('click', () => {
+    quizAnswers = {};
+    renderQuiz();
+  });
+
+  /* 啟動 */
+  initTabs();
+  renderAll(true);
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
