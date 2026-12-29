@@ -442,10 +442,10 @@
     };
 
     const DIR_META = [
-      { name: '東', en: 'EAST',  color: '#c83e37', lightBg: '#fdecec', pos: [-1, -1] }, // Top-Left
-      { name: '南', en: 'SOUTH', color: '#d48c28', lightBg: '#fef5e4', pos: [ 1, -1] }, // Top-Right
-      { name: '西', en: 'WEST',  color: '#2d5a7b', lightBg: '#eaf2f8', pos: [-1,  1] }, // Bottom-Left
-      { name: '北', en: 'NORTH', color: '#2e7d5b', lightBg: '#e8f5ef', pos: [ 1,  1] }  // Bottom-Right
+      { name: '東', en: 'EAST',  color: '#c83e37', lightBg: '#fdecec', pos: [-1,  1] }, // Front-Left (matching photo)
+      { name: '南', en: 'SOUTH', color: '#d48c28', lightBg: '#fef5e4', pos: [ 1,  1] }, // Front-Right
+      { name: '西', en: 'WEST',  color: '#2d5a7b', lightBg: '#eaf2f8', pos: [ 1, -1] }, // Back-Right
+      { name: '北', en: 'NORTH', color: '#2e7d5b', lightBg: '#e8f5ef', pos: [-1, -1] }  // Back-Left
     ];
 
     // Slot 0..7 labels: Dir 0..3 x (Odd=0, Even=1)
@@ -551,143 +551,135 @@
     }
 
     /* =========================================================
-       4. DYNAMIC HK EXERCISE BOOK PAPER TEXTURES (Canvas)
+       4. REALISTIC YELLOW ORIGAMI PAPER TEXTURES (Outer & Inner)
        ========================================================= */
-    function drawHKPaperBase(ctx, w, h, tint = '#fcf6e6') {
-      // Aged warm paper base
-      ctx.fillStyle = tint;
+    function drawYellowOrigamiBase(ctx, w, h, baseColor = '#f4e076') {
+      ctx.fillStyle = baseColor;
       ctx.fillRect(0, 0, w, h);
 
-      // Subtle paper grain
-      for (let i = 0; i < 600; i++) {
+      // Subtle handmade origami paper fiber grain
+      for (let i = 0; i < 420; i++) {
         const x = Math.random() * w;
         const y = Math.random() * h;
-        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(130,100,60,0.04)' : 'rgba(255,255,255,0.08)';
-        ctx.fillRect(x, y, 2, 2);
+        ctx.fillStyle = Math.random() > 0.5
+          ? 'rgba(160, 120, 20, 0.045)'
+          : 'rgba(255, 255, 230, 0.12)';
+        ctx.fillRect(x, y, 2.5, 2.5);
       }
 
-      // HK Exercise book light blue grid lines
-      ctx.strokeStyle = 'rgba(75, 135, 190, 0.22)';
-      ctx.lineWidth = 1.5;
-      const step = 32;
-      for (let x = step; x < w; x += step) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.stroke();
-      }
-      for (let y = step; y < h; y += step) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(w, y);
-        ctx.stroke();
-      }
-
-      // Diagonal crease shading
-      const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, 'rgba(255,255,255,0.22)');
-      grad.addColorStop(0.49, 'rgba(255,255,255,0)');
-      grad.addColorStop(0.51, 'rgba(60,40,20,0.09)');
-      grad.addColorStop(1, 'rgba(60,40,20,0.02)');
+      // Soft radial paper sheen
+      const grad = ctx.createRadialGradient(w * 0.45, h * 0.35, 20, w * 0.5, h * 0.5, w * 0.72);
+      grad.addColorStop(0, 'rgba(255, 253, 232, 0.24)');
+      grad.addColorStop(1, 'rgba(175, 138, 32, 0.12)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, w, h);
     }
 
-    function createOuterPocketTexture(dirIdx) {
+    /**
+     * Generates a 512x512 canvas for an OUTER diamond face (東/南/西/北)
+     * Diamond vertices in UV space: Top(0.5,0.04), Left(0.04,0.5), Bottom(0.5,0.96), Right(0.96,0.5)
+     */
+    function createOuterFaceCanvas(dirIdx, isSelected = false) {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 512;
       const ctx = canvas.getContext('2d');
       const meta = DIR_META[dirIdx];
 
-      drawHKPaperBase(ctx, 512, 512, '#fcf5e5');
+      drawYellowOrigamiBase(ctx, 512, 512, isSelected ? '#fae982' : '#f3de72');
 
-      // Traditional colored corner stamp border
-      ctx.strokeStyle = meta.color;
-      ctx.lineWidth = 18;
-      ctx.strokeRect(24, 24, 464, 464);
-
-      // Subtle inner dashed border
-      ctx.setLineDash([12, 10]);
+      // Subtle center crease line from peak (top) to outer corner (bottom)
+      ctx.strokeStyle = 'rgba(145, 110, 22, 0.22)';
       ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(44, 36, 27, 0.25)';
-      ctx.strokeRect(48, 48, 416, 416);
-      ctx.setLineDash([]);
-
-      // Colored circle badge behind character
       ctx.beginPath();
-      ctx.arc(256, 236, 130, 0, Math.PI * 2);
-      ctx.fillStyle = meta.color;
-      ctx.globalAlpha = 0.13;
-      ctx.fill();
-      ctx.globalAlpha = 1.0;
+      ctx.moveTo(256, 20);
+      ctx.lineTo(256, 492);
+      ctx.stroke();
 
-      // Big Chinese character (東 南 西 北)
-      ctx.fillStyle = meta.color;
-      ctx.font = '900 220px "Noto Serif TC", serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(meta.name, 256, 242);
-
-      // English label
-      ctx.fillStyle = 'rgba(44, 36, 27, 0.55)';
-      ctx.font = '700 30px "Noto Sans TC", sans-serif';
-      ctx.fillText(meta.en, 256, 405);
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.anisotropy = 4;
-      return tex;
-    }
-
-    function createInnerFlapTexture(slotIdx, isHighlighted = false) {
-      const canvas = document.createElement('canvas');
-      canvas.width = 512;
-      canvas.height = 512;
-      const ctx = canvas.getContext('2d');
-      const dirIdx = Math.floor(slotIdx / 2);
-      const meta = DIR_META[dirIdx];
-      const text = gameState.results[slotIdx] || `結果 ${slotIdx + 1}`;
-
-      drawHKPaperBase(ctx, 512, 512, isHighlighted ? '#fff7d6' : '#fffdf5');
-
-      // Border
-      ctx.strokeStyle = isHighlighted ? '#c83e37' : meta.color;
-      ctx.lineWidth = isHighlighted ? 22 : 10;
-      ctx.strokeRect(18, 18, 476, 476);
-
-      if (isHighlighted) {
-        // Golden glow inner border
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 8;
-        ctx.strokeRect(36, 36, 440, 440);
+      // Highlight border when selected in setup phase
+      if (isSelected) {
+        ctx.strokeStyle = meta.color;
+        ctx.lineWidth = 14;
+        ctx.beginPath();
+        ctx.moveTo(256, 28);
+        ctx.lineTo(484, 256);
+        ctx.lineTo(256, 484);
+        ctx.lineTo(28, 256);
+        ctx.closePath();
+        ctx.stroke();
       }
 
-      // Header pill
-      ctx.fillStyle = isHighlighted ? '#c83e37' : meta.color;
-      ctx.beginPath();
-      ctx.roundRect(96, 56, 320, 56, 28);
-      ctx.fill();
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 28px "Noto Sans TC", sans-serif';
+      // Handwritten-style ink character (東 南 西 北) matching the real origami photo
+      ctx.save();
+      ctx.fillStyle = isSelected ? meta.color : '#221c14';
+      ctx.font = '900 185px "Noto Serif TC", serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(SLOT_LABELS[slotIdx], 256, 85);
+      ctx.shadowColor = 'rgba(40, 28, 10, 0.12)';
+      ctx.shadowBlur = 4;
+      ctx.fillText(meta.name, 256, 260);
+      ctx.restore();
 
-      // Wrap result text neatly
-      ctx.fillStyle = '#2c241b';
-      const fontSize = text.length > 8 ? 44 : 58;
+      return canvas;
+    }
+
+    /**
+     * Generates a 512x512 canvas for an INNER triangular face (holds 1 of the 8 results).
+     * Triangle UV vertices: Peak(0.5, 0.06), BaseLeft(0.06, 0.94), BaseRight(0.94, 0.94)
+     */
+    function createInnerTriangleCanvas(slotIdx, isHighlighted = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      const text = gameState.results[slotIdx] || `結果 ${slotIdx + 1}`;
+
+      drawYellowOrigamiBase(ctx, 512, 512, isHighlighted ? '#fff3a8' : '#edd562');
+
+      // Subtle fold border along triangle edges
+      ctx.strokeStyle = isHighlighted ? '#c83e37' : 'rgba(130, 98, 20, 0.28)';
+      ctx.lineWidth = isHighlighted ? 16 : 4;
+      ctx.beginPath();
+      ctx.moveTo(256, 30);
+      ctx.lineTo(30, 482);
+      ctx.lineTo(482, 482);
+      ctx.closePath();
+      ctx.stroke();
+
+      if (isHighlighted) {
+        // Warm glow highlight inside the winning triangle
+        ctx.fillStyle = 'rgba(255, 245, 190, 0.45)';
+        ctx.fill();
+
+        // Winning badge near the base
+        ctx.fillStyle = '#c83e37';
+        ctx.beginPath();
+        ctx.roundRect(146, 408, 220, 46, 23);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 24px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('★ 抽中呢一格 ★', 256, 432);
+      } else {
+        // Subtle slot label at bottom of inner face
+        ctx.fillStyle = 'rgba(60, 44, 15, 0.48)';
+        ctx.font = '700 22px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(SLOT_LABELS[slotIdx], 256, 438);
+      }
+
+      // Handwritten-style result text inside the triangular inner layer
+      ctx.fillStyle = isHighlighted ? '#991b1b' : '#261e12';
+      const fontSize = text.length > 9 ? 34 : (text.length > 5 ? 42 : 52);
       ctx.font = `900 ${fontSize}px "Noto Serif TC", serif`;
-      wrapCanvasText(ctx, text, 256, 255, 390, fontSize * 1.32);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      wrapCanvasText(ctx, text, 256, 315, 255, fontSize * 1.25);
 
-      // Footer slot number
-      ctx.fillStyle = isHighlighted ? '#b45309' : 'rgba(44, 36, 27, 0.45)';
-      ctx.font = '700 26px "Noto Sans TC", sans-serif';
-      ctx.fillText(isHighlighted ? '★ 抽中呢一格！ ★' : `第 ${slotIdx + 1} 格`, 256, 436);
-
-      const tex = new THREE.CanvasTexture(canvas);
-      tex.anisotropy = 4;
-      return tex;
+      return canvas;
     }
 
     function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
@@ -714,236 +706,524 @@
     }
 
     /* =========================================================
-       5. THREE.JS 3D ORIGAMI SCENE & ANIMATION ENGINE
+       5. REALISTIC 3D FOLDED ORIGAMI ENGINE
+          (WebGL Three.js + Exact Canvas 2D 3D Software Fallback)
        ========================================================= */
+    let useWebGL = false;
     let scene, camera, renderer;
-    let origamiRoot;
-    let quadrants = [];     // 4 quadrant pivot groups (東, 南, 西, 北)
-    let innerFlaps = [];    // 8 inner result flap meshes + highlight rings
-    let selectionRing;      // Subtle indicator ring on selected outer direction
+    let swCanvas = null, swCtx = null;
 
-    // Camera orbit / target state
+    // Shared 512x512 face textures (4 outer + 8 inner)
+    const outerCanvases = new Array(4);
+    const innerCanvases = new Array(8);
+    const outerTextures = new Array(4);
+    const innerTextures = new Array(8);
+
+    // Three.js deformable triangle meshes (4 quadrants x 4 faces = 16 triangles)
+    const triMeshes = [];
+
+    // Camera orbit / target state (spherical coords around lookAt)
     const camState = {
-      theta: 0,           // Horizontal orbit angle
-      phi: 0.72,          // Vertical elevation angle
-      radius: 6.4,        // Distance from center
-      targetTheta: 0,
-      targetPhi: 0.72,
-      targetRadius: 6.4,
-      lookAt: new THREE.Vector3(0, 0.2, 0),
-      targetLookAt: new THREE.Vector3(0, 0.2, 0),
+      theta: 0.15,        // Horizontal orbit angle
+      phi: 0.68,          // Vertical elevation angle
+      radius: 5.8,        // Distance from center
+      targetTheta: 0.15,
+      targetPhi: 0.68,
+      targetRadius: 5.8,
+      lookAt: { x: 0, y: 0.62, z: 0 },
+      targetLookAt: { x: 0, y: 0.62, z: 0 },
       isDragging: false,
       lastX: 0,
       lastY: 0
     };
 
-    // Origami folding animation state
+    // Origami folding kinematics state
     const foldAnim = {
-      openH: 0,           // 0..1 Horizontal open (Odd)
-      openV: 0,           // 0..1 Vertical open (Even)
-      targetOpenH: 0,
-      targetOpenV: 0,
-      revealedSlot: -1,   // 0..7 when result is unfolded
-      revealProgress: 0   // 0..1
+      openH: 0.25,        // 0..1 Left-Right open (exposes Z-valley Odd inner faces)
+      openV: 0.25,        // 0..1 Front-Back open (exposes X-valley Even inner faces)
+      targetOpenH: 0.25,
+      targetOpenV: 0.25,
+      revealedSlot: -1,   // 0..7 when result is revealed
+      revealProgress: 0   // 0..1 smooth peel on winning quadrant
     };
+
+    function isWebGLAvailable() {
+      if (typeof THREE === 'undefined') return false;
+      try {
+        const testCanvas = document.createElement('canvas');
+        const gl =
+          testCanvas.getContext('webgl2') ||
+          testCanvas.getContext('webgl') ||
+          testCanvas.getContext('experimental-webgl');
+        return Boolean(window.WebGLRenderingContext && gl);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    /**
+     * Computes the exact 5 deforming 3D vertices (O, A, Mx, Mz, C) for quadrant d
+     * matching the real folded origami paper fortune teller geometry.
+     */
+    function getQuadrantVertices(d, openH, openV, extraPeel, winParity) {
+      const [sx, sz] = DIR_META[d].pos;
+      const isOddPeel = extraPeel > 0 && winParity === 0;
+      const isEvenPeel = extraPeel > 0 && winParity === 1;
+
+      // Center bottom valley vertex where all 8 inner triangles meet
+      const O = { x: 0, y: 0.08, z: 0 };
+
+      // Top pointed apex of this quadrant's pocket
+      const A = {
+        x: sx * (0.68 + openH * 0.68 - openV * 0.46 + (isOddPeel ? extraPeel * 0.32 : 0)),
+        y: 1.56 - (openH + openV) * 0.20 - extraPeel * 0.14,
+        z: sz * (0.68 + openV * 0.68 - openH * 0.46 + (isEvenPeel ? extraPeel * 0.32 : 0))
+      };
+
+      // Valley crease along Z-axis (opens wide when openH=1, pinches up when openV=1)
+      const Mz = {
+        x: 0,
+        y: 0.48 - openH * 0.32 + openV * 0.42,
+        z: sz * (1.26 + openH * 0.24 + openV * 0.18)
+      };
+
+      // Valley crease along X-axis (opens wide when openV=1, pinches up when openH=1)
+      const Mx = {
+        x: sx * (1.26 + openV * 0.24 + openH * 0.18),
+        y: 0.48 - openV * 0.32 + openH * 0.42,
+        z: 0
+      };
+
+      // Outer bottom corner of the pocket
+      const C = {
+        x: sx * (1.48 + openH * 0.36 - openV * 0.34 + (isOddPeel ? extraPeel * 0.14 : 0)),
+        y: 0.06 + (openH + openV) * 0.06,
+        z: sz * (1.48 + openV * 0.36 - openH * 0.34 + (isEvenPeel ? extraPeel * 0.14 : 0))
+      };
+
+      return { O, A, Mx, Mz, C, sx, sz };
+    }
+
+    /**
+     * Returns all 16 triangular faces (with exact vertices, UVs, and texture refs)
+     * for the current origami pose. Used identically by WebGL & Canvas 2D engines.
+     */
+    function buildOrigamiTriangles(time) {
+      const oH = foldAnim.openH;
+      const oV = foldAnim.openV;
+      const winSlot = foldAnim.revealedSlot;
+      const winDir = winSlot >= 0 ? Math.floor(winSlot / 2) : -1;
+      const winParity = winSlot >= 0 ? (winSlot % 2) : -1;
+      const peelEase = 1 - Math.pow(1 - foldAnim.revealProgress, 3);
+
+      // Gentle idle float in setup phase
+      const floatY = gameState.phase === 'setup' ? Math.sin(time * 2.0) * 0.035 : 0;
+
+      const tris = [];
+
+      for (let d = 0; d < 4; d++) {
+        const extraPeel = (d === winDir) ? peelEase : 0;
+        const v = getQuadrantVertices(d, oH, oV, extraPeel, winParity);
+        const shift = (p) => ({ x: p.x, y: p.y + floatY, z: p.z });
+
+        const O  = shift(v.O);
+        const A  = shift(v.A);
+        const Mx = shift(v.Mx);
+        const Mz = shift(v.Mz);
+        const C  = shift(v.C);
+
+        const posSign = (v.sx * v.sz) > 0; // true for South(+1,+1) & North(-1,-1)
+
+        // 1. INNER FACE ODD (slot d*2, along Z-valley, revealed when openH=1)
+        const oddSlot = d * 2;
+        tris.push({
+          kind: 'inner',
+          dirIdx: d,
+          slotIdx: oddSlot,
+          isWin: oddSlot === winSlot,
+          p0: A,
+          p1: posSign ? O : Mz,
+          p2: posSign ? Mz : O,
+          uv0: [0.50, 0.06],
+          uv1: [0.06, 0.94],
+          uv2: [0.94, 0.94]
+        });
+
+        // 2. INNER FACE EVEN (slot d*2+1, along X-valley, revealed when openV=1)
+        const evenSlot = d * 2 + 1;
+        tris.push({
+          kind: 'inner',
+          dirIdx: d,
+          slotIdx: evenSlot,
+          isWin: evenSlot === winSlot,
+          p0: A,
+          p1: posSign ? Mx : O,
+          p2: posSign ? O : Mx,
+          uv0: [0.50, 0.06],
+          uv1: [0.06, 0.94],
+          uv2: [0.94, 0.94]
+        });
+
+        // 3 & 4. TWO OUTER FACES forming the diamond (東 / 南 / 西 / 北)
+        // Left & Right vertices when viewing this quadrant from outside
+        const outerLeft  = posSign ? Mz : Mx;
+        const outerRight = posSign ? Mx : Mz;
+
+        // Left half of outer diamond: (A, outerLeft, C)
+        tris.push({
+          kind: 'outer',
+          dirIdx: d,
+          slotIdx: -1,
+          isWin: false,
+          p0: A,
+          p1: outerLeft,
+          p2: C,
+          uv0: [0.50, 0.04],
+          uv1: [0.04, 0.50],
+          uv2: [0.50, 0.96]
+        });
+
+        // Right half of outer diamond: (A, C, outerRight)
+        tris.push({
+          kind: 'outer',
+          dirIdx: d,
+          slotIdx: -1,
+          isWin: false,
+          p0: A,
+          p1: C,
+          p2: outerRight,
+          uv0: [0.50, 0.04],
+          uv1: [0.50, 0.96],
+          uv2: [0.96, 0.50]
+        });
+      }
+
+      return tris;
+    }
+
+    function rebuildAllFaceTextures() {
+      for (let d = 0; d < 4; d++) {
+        const isSel = (gameState.phase === 'setup' && d === gameState.selectedDir);
+        outerCanvases[d] = createOuterFaceCanvas(d, isSel);
+        if (useWebGL) {
+          if (outerTextures[d]) outerTextures[d].dispose();
+          outerTextures[d] = new THREE.CanvasTexture(outerCanvases[d]);
+          outerTextures[d].anisotropy = 4;
+        }
+      }
+      for (let s = 0; s < 8; s++) {
+        const isWin = (s === gameState.winningSlot);
+        innerCanvases[s] = createInnerTriangleCanvas(s, isWin);
+        if (useWebGL) {
+          if (innerTextures[s]) innerTextures[s].dispose();
+          innerTextures[s] = new THREE.CanvasTexture(innerCanvases[s]);
+          innerTextures[s].anisotropy = 4;
+        }
+      }
+
+      if (useWebGL && triMeshes.length === 16) {
+        triMeshes.forEach((m) => {
+          const tex = m.userData.kind === 'outer'
+            ? outerTextures[m.userData.dirIdx]
+            : innerTextures[m.userData.slotIdx];
+          m.material.map = tex;
+          m.material.needsUpdate = true;
+        });
+      }
+    }
+
+    // Alias used by editor save
+    function refreshAllInnerTextures() {
+      rebuildAllFaceTextures();
+    }
 
     function initThreeScene() {
       const container = document.getElementById('threeContainer');
       const w = container.clientWidth || 400;
       const h = container.clientHeight || 340;
 
-      scene = new THREE.Scene();
+      if (isWebGLAvailable()) {
+        try {
+          scene = new THREE.Scene();
+          camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
 
-      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-      updateCameraImmediate();
+          renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+          renderer.setSize(w, h);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.shadowMap.enabled = true;
+          renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          container.appendChild(renderer.domElement);
 
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      container.appendChild(renderer.domElement);
+          // Studio-soft daylight matching the real origami desk photo
+          scene.add(new THREE.AmbientLight(0xfffaf0, 0.78));
+          scene.add(new THREE.HemisphereLight(0xffffff, 0xd9c7a8, 0.38));
 
-      // Warm nostalgic lighting
-      const ambient = new THREE.AmbientLight(0xfff5e4, 0.72);
-      scene.add(ambient);
+          const dirLight = new THREE.DirectionalLight(0xfffdf5, 0.72);
+          dirLight.position.set(4.5, 8.5, 5.2);
+          dirLight.castShadow = true;
+          dirLight.shadow.mapSize.width = 1024;
+          dirLight.shadow.mapSize.height = 1024;
+          dirLight.shadow.camera.near = 1;
+          dirLight.shadow.camera.far = 22;
+          dirLight.shadow.camera.left = -4;
+          dirLight.shadow.camera.right = 4;
+          dirLight.shadow.camera.top = 4;
+          dirLight.shadow.camera.bottom = -4;
+          dirLight.shadow.bias = -0.001;
+          scene.add(dirLight);
 
-      const hemi = new THREE.HemisphereLight(0xfffaf0, 0xd8c2a3, 0.45);
-      scene.add(hemi);
+          // Soft shadow-receiving table surface
+          const desk = new THREE.Mesh(
+            new THREE.PlaneGeometry(30, 30),
+            new THREE.ShadowMaterial({ opacity: 0.16 })
+          );
+          desk.rotation.x = -Math.PI / 2;
+          desk.position.y = 0;
+          desk.receiveShadow = true;
+          scene.add(desk);
 
-      const dirLight = new THREE.DirectionalLight(0xfff8eb, 0.9);
-      dirLight.position.set(4.5, 8.5, 5.5);
-      dirLight.castShadow = true;
-      dirLight.shadow.mapSize.width = 1024;
-      dirLight.shadow.mapSize.height = 1024;
-      dirLight.shadow.camera.near = 1;
-      dirLight.shadow.camera.far = 22;
-      dirLight.shadow.camera.left = -5;
-      dirLight.shadow.camera.right = 5;
-      dirLight.shadow.camera.top = 5;
-      dirLight.shadow.camera.bottom = -5;
-      dirLight.shadow.bias = -0.001;
-      scene.add(dirLight);
+          useWebGL = true;
+          rebuildAllFaceTextures();
+          initWebGLTriangleMeshes();
+        } catch (err) {
+          useWebGL = false;
+          initSoftware3DCanvas(container);
+        }
+      } else {
+        useWebGL = false;
+        initSoftware3DCanvas(container);
+      }
 
-      // Soft shadow-receiving desk plane
-      const deskGeo = new THREE.PlaneGeometry(30, 30);
-      const deskMat = new THREE.ShadowMaterial({ opacity: 0.18 });
-      const desk = new THREE.Mesh(deskGeo, deskMat);
-      desk.rotation.x = -Math.PI / 2;
-      desk.position.y = -0.85;
-      desk.receiveShadow = true;
-      scene.add(desk);
-
-      // Build 3D Origami Fortune Teller
-      buildOrigamiModel();
-
-      // Pointer / Touch Drag Orbit
-      setupPointerControls(container);
-
-      // Resize listener
       window.addEventListener('resize', onWindowResize);
+      setupPointerControls(container);
     }
 
-    function buildOrigamiModel() {
-      origamiRoot = new THREE.Group();
-      scene.add(origamiRoot);
+    function initWebGLTriangleMeshes() {
+      const initialTris = buildOrigamiTriangles(0);
+      triMeshes.length = 0;
 
-      // Base inner paper core (gives solid paper interior look)
-      const coreGeo = new THREE.BoxGeometry(1.5, 0.12, 1.5);
-      const coreMat = new THREE.MeshStandardMaterial({ color: 0xf7eed8, roughness: 0.88 });
-      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-      coreMesh.position.y = -0.15;
-      coreMesh.castShadow = true;
-      coreMesh.receiveShadow = true;
-      origamiRoot.add(coreMesh);
+      initialTris.forEach((t) => {
+        const geo = new THREE.BufferGeometry();
+        const positions = new Float32Array(9);
+        // Flip V (1 - v) for Three.js CanvasTexture coordinate convention
+        const uvs = new Float32Array([
+          t.uv0[0], 1 - t.uv0[1],
+          t.uv1[0], 1 - t.uv1[1],
+          t.uv2[0], 1 - t.uv2[1]
+        ]);
+        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 
-      // Build 4 pyramidal pockets (東, 南, 西, 北)
-      quadrants = [];
-      innerFlaps = new Array(8);
-
-      for (let d = 0; d < 4; d++) {
-        const meta = DIR_META[d];
-        const [sx, sz] = meta.pos; // (-1,-1), (1,-1), (-1,1), (1,1)
-
-        const qPivot = new THREE.Group();
-        origamiRoot.add(qPivot);
-
-        // 1. Pyramidal Outer Pocket (4-sided cone rotated 45 deg, flattened slightly for realistic paper hood)
-        const pocketGeo = new THREE.ConeGeometry(1.18, 1.15, 4);
-        pocketGeo.rotateY(Math.PI / 4);
-
-        const outerTex = createOuterPocketTexture(d);
-        const pocketMat = new THREE.MeshStandardMaterial({
-          map: outerTex,
-          roughness: 0.82,
-          metalness: 0.02,
+        const tex = t.kind === 'outer' ? outerTextures[t.dirIdx] : innerTextures[t.slotIdx];
+        const mat = new THREE.MeshStandardMaterial({
+          map: tex,
+          roughness: 0.86,
+          metalness: 0.0,
           side: THREE.DoubleSide
         });
 
-        const pocketMesh = new THREE.Mesh(pocketGeo, pocketMat);
-        pocketMesh.position.set(sx * 0.82, 0.36, sz * 0.82);
-        pocketMesh.castShadow = true;
-        pocketMesh.receiveShadow = true;
-        qPivot.add(pocketMesh);
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        mesh.userData = { kind: t.kind, dirIdx: t.dirIdx, slotIdx: t.slotIdx };
+        scene.add(mesh);
+        triMeshes.push(mesh);
+      });
+    }
 
-        // Top paper cap / label plate tilted slightly outward for crisp readability
-        const capGeo = new THREE.PlaneGeometry(1.12, 1.12);
-        const capMat = new THREE.MeshStandardMaterial({
-          map: outerTex,
-          roughness: 0.8,
-          side: THREE.DoubleSide
-        });
-        const capMesh = new THREE.Mesh(capGeo, capMat);
-        capMesh.position.set(sx * 0.84, 0.96, sz * 0.84);
-        capMesh.rotation.x = -Math.PI / 2 + sz * 0.22;
-        capMesh.rotation.y = -sx * 0.12;
-        capMesh.castShadow = true;
-        qPivot.add(capMesh);
+    /**
+     * Pure Canvas 2D 3D Software Renderer (zero WebGL dependency).
+     * Projects and affine-textures the exact same 16 folded 3D origami triangles.
+     */
+    function initSoftware3DCanvas(container) {
+      swCanvas = document.createElement('canvas');
+      swCanvas.style.width = '100%';
+      swCanvas.style.height = '100%';
+      container.appendChild(swCanvas);
+      swCtx = swCanvas.getContext('2d');
+      resizeSoftwareCanvas();
+      rebuildAllFaceTextures();
+    }
 
-        // 2. Two Inner Result Flaps per Quadrant (Odd = d*2, Even = d*2 + 1)
-        for (let p = 0; p < 2; p++) {
-          const slotIdx = d * 2 + p;
-          const flapPivot = new THREE.Group();
+    function resizeSoftwareCanvas() {
+      if (!swCanvas) return;
+      const container = document.getElementById('threeContainer');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = container.clientWidth || 400;
+      const h = container.clientHeight || 340;
+      swCanvas.width = Math.floor(w * dpr);
+      swCanvas.height = Math.floor(h * dpr);
+      swCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
 
-          // Position inner flap tucked inside the pocket near center
-          const offsetX = sx * (p === 0 ? 0.55 : 0.35);
-          const offsetZ = sz * (p === 0 ? 0.35 : 0.55);
-          flapPivot.position.set(offsetX, 0.06, offsetZ);
+    function renderSoftware3D(tris, camPos, lookAt) {
+      if (!swCtx || !swCanvas) return;
+      const container = document.getElementById('threeContainer');
+      const w = container.clientWidth || 400;
+      const h = container.clientHeight || 340;
 
-          const flapGeo = new THREE.PlaneGeometry(1.15, 1.15);
-          const flapTex = createInnerFlapTexture(slotIdx, false);
-          const flapMat = new THREE.MeshStandardMaterial({
-            map: flapTex,
-            roughness: 0.78,
-            side: THREE.DoubleSide
-          });
+      swCtx.clearRect(0, 0, w, h);
 
-          const flapMesh = new THREE.Mesh(flapGeo, flapMat);
-          flapMesh.rotation.x = -Math.PI / 2;
-          flapMesh.castShadow = true;
-          flapMesh.receiveShadow = true;
-          flapPivot.add(flapMesh);
+      // Build camera orthonormal basis (right, up, forward)
+      const fx = lookAt.x - camPos.x;
+      const fy = lookAt.y - camPos.y;
+      const fz = lookAt.z - camPos.z;
+      const fLen = Math.hypot(fx, fy, fz) || 1;
+      const F = { x: fx / fLen, y: fy / fLen, z: fz / fLen };
 
-          // Glowing highlight border frame (hidden until this slot wins)
-          const glowGeo = new THREE.PlaneGeometry(1.26, 1.26);
-          const glowMat = new THREE.MeshBasicMaterial({
-            color: 0xf59e0b,
-            transparent: true,
-            opacity: 0,
-            side: THREE.DoubleSide
-          });
-          const glowMesh = new THREE.Mesh(glowGeo, glowMat);
-          glowMesh.rotation.x = -Math.PI / 2;
-          glowMesh.position.y = -0.01;
-          flapPivot.add(glowMesh);
+      // Right = normalize(F x WorldUp(0,1,0)) = (-F.z, 0, F.x)
+      const rLen = Math.hypot(-F.z, F.x) || 1;
+      const R = { x: -F.z / rLen, y: 0, z: F.x / rLen };
 
-          // Initially tucked down inside
-          flapPivot.visible = false;
-          qPivot.add(flapPivot);
+      // Up = R x F
+      const U = {
+        x: R.y * F.z - R.z * F.y,
+        y: R.z * F.x - R.x * F.z,
+        z: R.x * F.y - R.y * F.x
+      };
 
-          innerFlaps[slotIdx] = {
-            pivot: flapPivot,
-            mesh: flapMesh,
-            glow: glowMesh,
-            basePos: new THREE.Vector3(offsetX, 0.06, offsetZ),
-            dirIdx: d,
-            parity: p
-          };
+      const focal = (h * 0.5) / Math.tan((40 * Math.PI / 180) * 0.5);
+      const cx = w * 0.5;
+      const cy = h * 0.5;
+
+      const project = (p) => {
+        const dx = p.x - camPos.x;
+        const dy = p.y - camPos.y;
+        const dz = p.z - camPos.z;
+        const vx = dx * R.x + dy * R.y + dz * R.z;
+        const vy = dx * U.x + dy * U.y + dz * U.z;
+        const vz = dx * F.x + dy * F.y + dz * F.z;
+        if (vz <= 0.1) return null;
+        return {
+          x: cx + (vx / vz) * focal,
+          y: cy - (vy / vz) * focal,
+          z: vz
+        };
+      };
+
+      // Soft contact shadow on the desk beneath the origami
+      const centerProj = project({ x: 0, y: 0.02, z: 0 });
+      if (centerProj) {
+        const sr = (1.9 / centerProj.z) * focal;
+        const shGrad = swCtx.createRadialGradient(
+          centerProj.x, centerProj.y + sr * 0.08, sr * 0.1,
+          centerProj.x, centerProj.y + sr * 0.08, sr
+        );
+        shGrad.addColorStop(0, 'rgba(72, 52, 22, 0.24)');
+        shGrad.addColorStop(0.7, 'rgba(72, 52, 22, 0.08)');
+        shGrad.addColorStop(1, 'rgba(72, 52, 22, 0)');
+        swCtx.fillStyle = shGrad;
+        swCtx.beginPath();
+        swCtx.ellipse(centerProj.x, centerProj.y + sr * 0.08, sr, sr * 0.62, 0, 0, Math.PI * 2);
+        swCtx.fill();
+      }
+
+      // Light direction (top-front-right)
+      const L = { x: 0.42, y: 0.80, z: 0.42 };
+
+      // Project & depth-sort triangles (Painter's Algorithm)
+      const projected = [];
+      for (const t of tris) {
+        const s0 = project(t.p0);
+        const s1 = project(t.p1);
+        const s2 = project(t.p2);
+        if (!s0 || !s1 || !s2) continue;
+
+        // Compute world normal for realistic paper lighting
+        const e1x = t.p1.x - t.p0.x, e1y = t.p1.y - t.p0.y, e1z = t.p1.z - t.p0.z;
+        const e2x = t.p2.x - t.p0.x, e2y = t.p2.y - t.p0.y, e2z = t.p2.z - t.p0.z;
+        let nx = e1y * e2z - e1z * e2y;
+        let ny = e1z * e2x - e1x * e2z;
+        let nz = e1x * e2y - e1y * e2x;
+        const nLen = Math.hypot(nx, ny, nz) || 1;
+        nx /= nLen; ny /= nLen; nz /= nLen;
+
+        // Flip normal if viewing back-side so double-sided paper lights naturally
+        const viewX = camPos.x - t.p0.x;
+        const viewY = camPos.y - t.p0.y;
+        const viewZ = camPos.z - t.p0.z;
+        if (nx * viewX + ny * viewY + nz * viewZ < 0) {
+          nx = -nx; ny = -ny; nz = -nz;
         }
 
-        quadrants.push({
-          pivot: qPivot,
-          pocket: pocketMesh,
-          cap: capMesh,
-          sx,
-          sz
+        const ndotl = Math.max(0, nx * L.x + ny * L.y + nz * L.z);
+        // Inner valley has slightly deeper ambient occlusion for 3D depth
+        const shadeAlpha = t.isWin
+          ? 0
+          : Math.max(0, (t.kind === 'inner' ? 0.30 : 0.22) * (1 - ndotl));
+
+        projected.push({
+          t,
+          s0, s1, s2,
+          depth: (s0.z + s1.z + s2.z) / 3,
+          shadeAlpha
         });
       }
 
-      // Selection indicator ring around the chosen direction
-      const ringGeo = new THREE.RingGeometry(0.68, 0.82, 32);
-      const ringMat = new THREE.MeshBasicMaterial({
-        color: 0xc83e37,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.85
-      });
-      selectionRing = new THREE.Mesh(ringGeo, ringMat);
-      selectionRing.rotation.x = -Math.PI / 2;
-      selectionRing.position.set(-0.84, 1.05, -0.84);
-      origamiRoot.add(selectionRing);
+      projected.sort((a, b) => b.depth - a.depth);
+
+      // Draw each textured triangle with affine mapping + lighting + crease edge
+      for (const item of projected) {
+        const { t, s0, s1, s2, shadeAlpha } = item;
+        const img = t.kind === 'outer' ? outerCanvases[t.dirIdx] : innerCanvases[t.slotIdx];
+        if (!img) continue;
+
+        drawTexturedTriangle(
+          swCtx, img,
+          s0.x, s0.y, s1.x, s1.y, s2.x, s2.y,
+          t.uv0[0] * 512, t.uv0[1] * 512,
+          t.uv1[0] * 512, t.uv1[1] * 512,
+          t.uv2[0] * 512, t.uv2[1] * 512
+        );
+
+        // Directional shading overlay
+        if (shadeAlpha > 0.01) {
+          swCtx.beginPath();
+          swCtx.moveTo(s0.x, s0.y);
+          swCtx.lineTo(s1.x, s1.y);
+          swCtx.lineTo(s2.x, s2.y);
+          swCtx.closePath();
+          swCtx.fillStyle = `rgba(92, 66, 14, ${shadeAlpha.toFixed(3)})`;
+          swCtx.fill();
+        }
+
+        // Crisp paper fold crease lines
+        swCtx.beginPath();
+        swCtx.moveTo(s0.x, s0.y);
+        swCtx.lineTo(s1.x, s1.y);
+        swCtx.lineTo(s2.x, s2.y);
+        swCtx.closePath();
+        swCtx.strokeStyle = t.isWin ? '#c83e37' : 'rgba(135, 102, 24, 0.34)';
+        swCtx.lineWidth = t.isWin ? 3 : 1;
+        swCtx.stroke();
+      }
     }
 
-    function refreshAllInnerTextures() {
-      for (let i = 0; i < 8; i++) {
-        const item = innerFlaps[i];
-        if (!item) continue;
-        const isWin = (i === gameState.winningSlot);
-        const newTex = createInnerFlapTexture(i, isWin);
-        if (item.mesh.material.map) item.mesh.material.map.dispose();
-        item.mesh.material.map = newTex;
-        item.mesh.material.needsUpdate = true;
-      }
+    /**
+     * Affine-maps a triangle from source texture (u0,v0..u2,v2) onto screen (x0,y0..x2,y2).
+     */
+    function drawTexturedTriangle(ctx, img, x0, y0, x1, y1, x2, y2, u0, v0, u1, v1, u2, v2) {
+      const denom = (u0 * (v1 - v2) + u1 * (v2 - v0) + u2 * (v0 - v1));
+      if (Math.abs(denom) < 1e-4) return;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.closePath();
+      ctx.clip();
+
+      const a = (x0 * (v1 - v2) + x1 * (v2 - v0) + x2 * (v0 - v1)) / denom;
+      const b = (y0 * (v1 - v2) + y1 * (v2 - v0) + y2 * (v0 - v1)) / denom;
+      const c = (x0 * (u2 - u1) + x1 * (u0 - u2) + x2 * (u1 - u0)) / denom;
+      const d = (y0 * (u2 - u1) + y1 * (u0 - u2) + y2 * (u1 - u0)) / denom;
+      const e = (x0 * (u1 * v2 - u2 * v1) + x1 * (u2 * v0 - u0 * v2) + x2 * (u0 * v1 - u1 * v0)) / denom;
+      const f = (y0 * (u1 * v2 - u2 * v1) + y1 * (u2 * v0 - u0 * v2) + y2 * (u0 * v1 - u1 * v0)) / denom;
+
+      ctx.transform(a, b, c, d, e, f);
+      ctx.drawImage(img, 0, 0);
+      ctx.restore();
     }
 
     function setupPointerControls(container) {
@@ -959,8 +1239,8 @@
         camState.lastX = clientX;
         camState.lastY = clientY;
 
-        camState.targetTheta -= dx * 0.008;
-        camState.targetPhi = Math.max(0.28, Math.min(1.38, camState.targetPhi - dy * 0.006));
+        camState.targetTheta -= dx * 0.0085;
+        camState.targetPhi = Math.max(0.28, Math.min(1.42, camState.targetPhi + dy * 0.0065));
       };
       const onUp = () => {
         camState.isDragging = false;
@@ -980,110 +1260,81 @@
     }
 
     function resetCameraView() {
-      camState.targetTheta = 0;
-      camState.targetPhi = 0.72;
-      camState.targetRadius = 6.4;
-      camState.targetLookAt.set(0, 0.2, 0);
+      camState.targetTheta = 0.15;
+      camState.targetPhi = 0.68;
+      camState.targetRadius = 5.8;
+      camState.targetLookAt = { x: 0, y: 0.62, z: 0 };
     }
 
-    function updateCameraImmediate() {
-      const x = camState.lookAt.x + camState.radius * Math.sin(camState.theta) * Math.cos(camState.phi);
-      const y = camState.lookAt.y + camState.radius * Math.sin(camState.phi);
-      const z = camState.lookAt.z + camState.radius * Math.cos(camState.theta) * Math.cos(camState.phi);
-      camera.position.set(x, y, z);
-      camera.lookAt(camState.lookAt);
+    function getCameraPosition() {
+      return {
+        x: camState.lookAt.x + camState.radius * Math.sin(camState.theta) * Math.cos(camState.phi),
+        y: camState.lookAt.y + camState.radius * Math.sin(camState.phi),
+        z: camState.lookAt.z + camState.radius * Math.cos(camState.theta) * Math.cos(camState.phi)
+      };
     }
 
     function onWindowResize() {
       const container = document.getElementById('threeContainer');
-      if (!container || !renderer || !camera) return;
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      if (!container) return;
+      if (useWebGL && renderer && camera) {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      } else {
+        resizeSoftwareCanvas();
+      }
     }
 
     function animate() {
       requestAnimationFrame(animate);
-
       const time = performance.now() * 0.001;
 
-      // Smooth camera damping
-      camState.theta += (camState.targetTheta - camState.theta) * 0.09;
+      // Smooth shortest-angle horizontal orbit interpolation
+      let dTheta = camState.targetTheta - camState.theta;
+      while (dTheta > Math.PI) dTheta -= Math.PI * 2;
+      while (dTheta < -Math.PI) dTheta += Math.PI * 2;
+      camState.theta += dTheta * 0.09;
+
       camState.phi += (camState.targetPhi - camState.phi) * 0.09;
       camState.radius += (camState.targetRadius - camState.radius) * 0.08;
-      camState.lookAt.lerp(camState.targetLookAt, 0.09);
-      updateCameraImmediate();
+      camState.lookAt.x += (camState.targetLookAt.x - camState.lookAt.x) * 0.09;
+      camState.lookAt.y += (camState.targetLookAt.y - camState.lookAt.y) * 0.09;
+      camState.lookAt.z += (camState.targetLookAt.z - camState.lookAt.z) * 0.09;
 
-      // Smooth fold interpolation
+      // Smooth fold opening/closing interpolation
       foldAnim.openH += (foldAnim.targetOpenH - foldAnim.openH) * 0.18;
       foldAnim.openV += (foldAnim.targetOpenV - foldAnim.openV) * 0.18;
 
-      // Gentle idle breathing float when in setup
-      if (origamiRoot) {
-        if (gameState.phase === 'setup') {
-          origamiRoot.position.y = Math.sin(time * 2.1) * 0.04;
-          origamiRoot.rotation.y = Math.sin(time * 0.8) * 0.05;
-        } else {
-          origamiRoot.position.y += (0 - origamiRoot.position.y) * 0.1;
-          origamiRoot.rotation.y += (0 - origamiRoot.rotation.y) * 0.1;
-        }
-      }
-
-      // Apply 3D Folding Kinematics to the 4 Quadrants
-      const oH = foldAnim.openH;
-      const oV = foldAnim.openV;
-
-      quadrants.forEach((q, idx) => {
-        // Horizontal open: Left/Right spread apart in X, pinch slightly in Z, tilt outward
-        // Vertical open: Top/Bottom spread apart in Z, pinch slightly in X, tilt outward
-        const spreadX = q.sx * (oH * 0.42 - oV * 0.14);
-        const spreadZ = q.sz * (oV * 0.42 - oH * 0.14);
-        const liftY = (oH + oV) * 0.08;
-
-        q.pivot.position.set(spreadX, liftY, spreadZ);
-        q.pivot.rotation.z = -q.sx * oH * 0.34;
-        q.pivot.rotation.x = q.sz * oV * 0.34;
-      });
-
-      // Selection ring pulse in setup phase
-      if (selectionRing) {
-        selectionRing.visible = (gameState.phase === 'setup');
-        if (selectionRing.visible) {
-          const [sx, sz] = DIR_META[gameState.selectedDir].pos;
-          selectionRing.position.set(sx * 0.84, 1.06 + Math.sin(time * 4) * 0.03, sz * 0.84);
-          const s = 1 + Math.sin(time * 4) * 0.06;
-          selectionRing.scale.set(s, s, 1);
-        }
-      }
-
-      // Winning Result Flap Unfold & Glow Animation
       if (foldAnim.revealedSlot >= 0) {
-        foldAnim.revealProgress = Math.min(1, foldAnim.revealProgress + 0.045);
-        const ease = 1 - Math.pow(1 - foldAnim.revealProgress, 3);
-
-        const winFlap = innerFlaps[foldAnim.revealedSlot];
-        if (winFlap) {
-          winFlap.pivot.visible = true;
-          // Lift and unfold the winning paper flap smoothly upward above the pocket
-          winFlap.pivot.position.set(
-            winFlap.basePos.x * (1 + ease * 0.35),
-            0.06 + ease * 1.42,
-            winFlap.basePos.z * (1 + ease * 0.35)
-          );
-          // Slight tilt toward camera & gentle celebratory float
-          winFlap.pivot.rotation.x = ease * 0.38;
-          winFlap.pivot.rotation.y = Math.sin(time * 2.2) * 0.06 * ease;
-          const scale = 0.65 + ease * 0.85;
-          winFlap.pivot.scale.set(scale, scale, scale);
-
-          // Golden pulse glow
-          winFlap.glow.material.opacity = (0.45 + Math.sin(time * 6) * 0.25) * ease;
-        }
+        foldAnim.revealProgress = Math.min(1, foldAnim.revealProgress + 0.05);
       }
 
-      renderer.render(scene, camera);
+      const tris = buildOrigamiTriangles(time);
+      const camPos = getCameraPosition();
+
+      if (useWebGL) {
+        camera.position.set(camPos.x, camPos.y, camPos.z);
+        camera.lookAt(camState.lookAt.x, camState.lookAt.y, camState.lookAt.z);
+
+        for (let i = 0; i < tris.length; i++) {
+          const t = tris[i];
+          const mesh = triMeshes[i];
+          if (!mesh) continue;
+          const posAttr = mesh.geometry.attributes.position;
+          posAttr.setXYZ(0, t.p0.x, t.p0.y, t.p0.z);
+          posAttr.setXYZ(1, t.p1.x, t.p1.y, t.p1.z);
+          posAttr.setXYZ(2, t.p2.x, t.p2.y, t.p2.z);
+          posAttr.needsUpdate = true;
+          mesh.geometry.computeVertexNormals();
+        }
+
+        renderer.render(scene, camera);
+      } else {
+        renderSoftware3D(tris, camPos, camState.lookAt);
+      }
     }
 
     /* =========================================================
@@ -1111,6 +1362,7 @@
       playPaperSound('click');
       gameState.selectedDir = dirIdx;
       renderDirButtons();
+      rebuildAllFaceTextures();
     }
 
     function renderStepPills() {
@@ -1153,6 +1405,7 @@
       document.getElementById('stepCountDisplay').textContent = gameState.steps;
       renderDirButtons();
       renderStepPills();
+      rebuildAllFaceTextures();
       showToast(`隨機揀咗「${DIR_META[gameState.selectedDir].name}」同埋 ${gameState.steps} 下！`);
     }
 
@@ -1162,12 +1415,13 @@
       gameState.winningSlot = -1;
       foldAnim.revealedSlot = -1;
       foldAnim.revealProgress = 0;
+      rebuildAllFaceTextures();
 
-      // Reset camera to optimal viewing angle for folding
-      camState.targetTheta = 0;
+      // Optimal elevated angle to watch the 4 beaks pinch & open
+      camState.targetTheta = 0.15;
       camState.targetPhi = 0.78;
-      camState.targetRadius = 6.2;
-      camState.targetLookAt.set(0, 0.2, 0);
+      camState.targetRadius = 5.6;
+      camState.targetLookAt = { x: 0, y: 0.62, z: 0 };
 
       document.getElementById('setupControls').classList.add('hidden');
       document.getElementById('foldingControls').classList.remove('hidden');
@@ -1194,15 +1448,15 @@
         if (currentStep < gameState.steps) {
           // Brief snap-back before next fold for realistic tactile rhythm
           setTimeout(() => {
-            foldAnim.targetOpenH = 0;
-            foldAnim.targetOpenV = 0;
+            foldAnim.targetOpenH = 0.12;
+            foldAnim.targetOpenV = 0.12;
           }, 220);
           setTimeout(runFoldStep, 390);
         } else {
-          // Final fold done -> Directly reveal the winning slot!
+          // Final fold done -> Keep opened & focus camera right onto the winning inner layer!
           setTimeout(() => {
             revealWinningSlot();
-          }, 480);
+          }, 420);
         }
       }
 
@@ -1211,23 +1465,33 @@
 
     function revealWinningSlot() {
       gameState.phase = 'result';
-      const parityIdx = (gameState.steps % 2 === 1) ? 0 : 1; // 0 = 單數, 1 = 雙數
+      const parityIdx = (gameState.steps % 2 === 1) ? 0 : 1; // 0 = 單數 (Z-valley), 1 = 雙數 (X-valley)
       const winSlot = gameState.selectedDir * 2 + parityIdx;
       gameState.winningSlot = winSlot;
 
-      // Refresh textures so winning flap has golden highlight
-      refreshAllInnerTextures();
+      // Hold the origami wide open on the winning valley
+      foldAnim.targetOpenH = (parityIdx === 0) ? 1 : 0;
+      foldAnim.targetOpenV = (parityIdx === 1) ? 1 : 0;
 
-      // Trigger 3D flap unfold animation
+      // Refresh textures so winning inner triangle highlights in warm gold & red
+      rebuildAllFaceTextures();
+
+      // Trigger subtle peel on winning quadrant
       foldAnim.revealedSlot = winSlot;
       foldAnim.revealProgress = 0;
 
-      // Smoothly zoom camera toward the winning quadrant
+      // Smoothly orbit & zoom camera directly into the winning inner triangular face!
       const [sx, sz] = DIR_META[gameState.selectedDir].pos;
-      camState.targetTheta = sx * 0.28;
-      camState.targetPhi = 0.62;
-      camState.targetRadius = 4.65;
-      camState.targetLookAt.set(sx * 0.65, 1.15, sz * 0.55);
+      if (parityIdx === 0) {
+        // Odd: Z-valley is open, inner face points toward (-sx, +y, 0)
+        camState.targetTheta = Math.atan2(-sx * 0.92, sz * 0.42);
+      } else {
+        // Even: X-valley is open, inner face points toward (0, +y, -sz)
+        camState.targetTheta = Math.atan2(sx * 0.42, -sz * 0.92);
+      }
+      camState.targetPhi = 0.84;
+      camState.targetRadius = 4.25;
+      camState.targetLookAt = { x: sx * 0.36, y: 0.62, z: sz * 0.36 };
 
       playPaperSound('reveal');
 
@@ -1249,19 +1513,13 @@
       gameState.phase = 'setup';
       gameState.winningSlot = -1;
 
-      foldAnim.targetOpenH = 0;
-      foldAnim.targetOpenV = 0;
+      // Resting half-open look matching the real origami photo
+      foldAnim.targetOpenH = 0.25;
+      foldAnim.targetOpenV = 0.25;
       foldAnim.revealedSlot = -1;
       foldAnim.revealProgress = 0;
 
-      // Hide all inner flaps again
-      innerFlaps.forEach((f) => {
-        if (f) {
-          f.pivot.visible = false;
-          f.glow.material.opacity = 0;
-        }
-      });
-
+      rebuildAllFaceTextures();
       resetCameraView();
 
       document.getElementById('resultCard').classList.add('hidden');
