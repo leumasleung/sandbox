@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>東南西北 3D — 香港傳統紙摺遊戲</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Noto Sans TC & Noto Serif TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --desk-bg: #efe5d5;
+      --paper-card: #fffdf7;
+      --ink-dark: #2c241b;
+      --hk-red: #c83e37;
+      --hk-blue: #2d5a7b;
+      --hk-ochre: #d48c28;
+      --hk-jade: #2e7d5b;
+    }
+
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--desk-bg);
+      color: var(--ink-dark);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 250, 240, 0.7), rgba(215, 195, 165, 0.35)),
+        repeating-linear-gradient(90deg, rgba(139, 105, 65, 0.03) 0px, rgba(139, 105, 65, 0.03) 2px, transparent 2px, transparent 18px);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-serif-hk {
+      font-family: 'Noto Serif TC', serif;
+    }
+
+    .paper-card {
+      background-color: var(--paper-card);
+      box-shadow:
+        0 4px 0 rgba(44, 36, 27, 0.08),
+        0 12px 28px rgba(44, 36, 27, 0.1);
+      border: 1.5px solid rgba(44, 36, 27, 0.12);
+    }
+
+    .btn-retro {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      box-shadow: 0 3px 0 rgba(44, 36, 27, 0.22);
+    }
+    .btn-retro:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(44, 36, 27, 0.22);
+    }
+
+    /* 3D Canvas Stage */
+    #threeContainer {
+      position: relative;
+      width: 100%;
+      height: clamp(290px, 46vh, 420px);
+      border-radius: 20px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #f7efe2 0%, #e4d4bc 100%);
+      border: 1.5px solid rgba(120, 95, 65, 0.22);
+      box-shadow: inset 0 0 36px rgba(95, 70, 40, 0.12);
+      touch-action: none;
+      cursor: grab;
+    }
+    #threeContainer:active {
+      cursor: grabbing;
+    }
+    #threeContainer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Result Reveal Animation */
+    @keyframes popUnfold {
+      0%   { opacity: 0; transform: translateY(14px) scale(0.92); }
+      70%  { opacity: 1; transform: translateY(-2px) scale(1.02); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-unfold {
+      animation: popUnfold 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Toast */
+    .toast-enter {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+    .toast-hidden {
+      transform: translate(-50%, 24px);
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- Shared Version Banner -->
+  <div id="sharedBanner" class="hidden bg-amber-100 border-b border-amber-300/80 text-amber-950 px-4 py-2 text-xs sm:text-sm">
+    <div class="max-w-2xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 font-medium">
+        <span>💌</span>
+        <span>朋友分享俾你嘅專屬 3D 東南西北</span>
+      </div>
+      <button type="button" onclick="openEditor()" class="px-3 py-1 rounded-full bg-amber-900 text-amber-50 text-xs font-bold hover:bg-amber-800 transition cursor-pointer">
+        我都要自訂
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="max-w-2xl mx-auto px-4 pt-4 pb-2 flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2.5">
+      <div class="w-10 h-10 rounded-xl bg-[#c83e37] text-[#fffdf7] flex items-center justify-center font-serif-hk font-black text-xl shadow-sm border border-stone-800/15">
+        摺
+      </div>
+      <div>
+        <div class="flex items-center gap-1.5">
+          <h1 class="font-serif-hk font-black text-xl sm:text-2xl tracking-wide text-stone-900 leading-tight">
+            東南西北
+          </h1>
+          <span class="px-1.5 py-0.5 rounded-md bg-amber-200/80 text-amber-950 text-[10px] font-black tracking-wider">3D</span>
+        </div>
+        <p class="text-[11px] sm:text-xs text-stone-600 font-medium">香港傳統立體紙摺遊戲</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button id="soundToggleBtn" type="button" onclick="toggleSound()" title="開關音效"
+        class="p-2.5 rounded-xl bg-[#fffdf7] border border-stone-300 text-stone-700 hover:bg-stone-100 transition cursor-pointer" aria-label="開關音效">
+        <span id="soundIcon" class="text-base leading-none">🔊</span>
+      </button>
+
+      <button type="button" onclick="openEditor()"
+        class="btn-retro px-3.5 py-2 rounded-xl bg-[#2d5a7b] text-white text-xs sm:text-sm font-bold hover:bg-[#244965] flex items-center gap-1.5 cursor-pointer">
+        <span>✏️</span>
+        <span>自訂 / 分享</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-2xl mx-auto px-4 pb-10 pt-1">
+
+    <!-- Theme Pill -->
+    <div class="text-center mb-3">
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#fffdf7] border border-stone-300/90 shadow-sm">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-[#c83e37]">主題</span>
+        <span id="activeTitleDisplay" class="font-bold text-stone-800 text-sm">傳統經典版</span>
+      </div>
+    </div>
+
+    <!-- Main 3D Game Card -->
+    <section class="paper-card rounded-3xl p-4 sm:p-5 relative">
+
+      <!-- 3D Viewport Stage -->
+      <div id="threeContainer">
+        <!-- Top-left floating status badge -->
+        <div class="absolute top-3 left-3 z-10 pointer-events-none flex items-center gap-2">
+          <span id="statusBadge" class="px-3 py-1 rounded-full bg-stone-900/80 backdrop-blur-sm text-amber-50 text-xs font-bold shadow">
+            揀方向同次數
+          </span>
+          <span id="foldCounterBadge" class="hidden px-3 py-1 rounded-full bg-[#c83e37] text-white text-xs font-black shadow animate-pulse">
+            第 1 / 5 下
+          </span>
+        </div>
+
+        <!-- Bottom-right drag hint & reset camera -->
+        <div class="absolute bottom-2.5 right-3 z-10 flex items-center gap-1.5">
+          <span class="hidden sm:inline-block px-2.5 py-1 rounded-full bg-white/75 backdrop-blur-sm text-[11px] text-stone-600 font-medium pointer-events-none">
+            🖱️ 拖曳旋轉 3D 視角
+          </span>
+          <button type="button" onclick="resetCameraView()" title="重設視角"
+            class="px-2.5 py-1 rounded-full bg-white/85 hover:bg-white text-[11px] font-bold text-stone-700 border border-stone-300/80 shadow-sm cursor-pointer">
+            🎯 置中
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 1: SETUP CONTROLS -->
+      <div id="setupControls" class="mt-4 space-y-3.5">
+
+        <!-- Direction Selector -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-stone-600">1. 揀一個方向</span>
+            <span class="text-[11px] text-stone-400">對應 3D 紙摺四個角</span>
+          </div>
+          <div class="grid grid-cols-4 gap-2" id="dirButtons">
+            <button type="button" data-dir="0" onclick="selectDirection(0)" class="dir-btn btn-retro py-2.5 rounded-xl font-serif-hk font-black text-lg border-2 cursor-pointer">東</button>
+            <button type="button" data-dir="1" onclick="selectDirection(1)" class="dir-btn btn-retro py-2.5 rounded-xl font-serif-hk font-black text-lg border-2 cursor-pointer">南</button>
+            <button type="button" data-dir="2" onclick="selectDirection(2)" class="dir-btn btn-retro py-2.5 rounded-xl font-serif-hk font-black text-lg border-2 cursor-pointer">西</button>
+            <button type="button" data-dir="3" onclick="selectDirection(3)" class="dir-btn btn-retro py-2.5 rounded-xl font-serif-hk font-black text-lg border-2 cursor-pointer">北</button>
+          </div>
+        </div>
+
+        <!-- Step Count Selector -->
+        <div class="bg-stone-100/85 rounded-2xl p-3 border border-stone-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-stone-700">2. 揀要摺幾多下？</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="randomizeChoice()" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold border border-amber-300 cursor-pointer">
+                🎲 隨機
+              </button>
+              <button type="button" onclick="adjustSteps(-1)" class="w-7 h-7 rounded-lg bg-white border border-stone-300 font-bold text-stone-700 hover:bg-stone-50 cursor-pointer flex items-center justify-center">−</button>
+              <span id="stepCountDisplay" class="w-6 text-center font-black text-base text-[#c83e37]">5</span>
+              <button type="button" onclick="adjustSteps(1)" class="w-7 h-7 rounded-lg bg-white border border-stone-300 font-bold text-stone-700 hover:bg-stone-50 cursor-pointer flex items-center justify-center">+</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5" id="stepPills">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+
+        <!-- Start Button -->
+        <button id="startFoldBtn" type="button" onclick="startFolding()"
+          class="btn-retro w-full py-3.5 rounded-2xl bg-[#c83e37] hover:bg-[#b2342e] text-white font-black text-base sm:text-lg tracking-wider cursor-pointer">
+          👐 開始摺紙！
+        </button>
+      </div>
+
+      <!-- STEP 2: FOLDING STATUS BAR -->
+      <div id="foldingControls" class="hidden mt-4 text-center py-3">
+        <div class="inline-flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-amber-50 border-2 border-amber-300">
+          <span class="text-xl animate-bounce">📄</span>
+          <div class="text-left">
+            <div id="foldingMainText" class="font-black text-base text-amber-950">摺緊第 1 / 5 下...</div>
+            <div id="foldingSubText" class="text-[11px] text-amber-800 font-medium">左右張開中（單數）</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: DIRECT RESULT REVEAL CARD -->
+      <div id="resultCard" class="hidden mt-4 animate-unfold">
+        <div class="rounded-2xl bg-gradient-to-b from-[#fffaf0] to-[#fceecc] border-2 border-[#d48c28] p-4 sm:p-5 text-center shadow-inner relative overflow-hidden">
+          <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#c83e37] text-white text-xs font-bold mb-2 shadow-sm">
+            <span>✨ 結果已翻開</span>
+            <span>·</span>
+            <span id="resultSlotLabel">東 · 單數格</span>
+          </div>
+          <div id="resultSentence" class="font-serif-hk font-black text-2xl sm:text-3xl text-stone-900 my-2 leading-snug break-words">
+            聰明絕頂
+          </div>
+          <div class="text-xs text-stone-600 font-medium" id="resultMetaInfo">
+            揀咗「東」 · 摺咗 5 下（第 1 格）
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-3.5">
+          <button type="button" onclick="resetGame()"
+            class="btn-retro py-2.5 rounded-xl bg-[#c83e37] hover:bg-[#b2342e] text-white font-bold text-xs sm:text-sm cursor-pointer">
+            🔄 再玩一次
+          </button>
+          <button type="button" onclick="openPeekModal()"
+            class="btn-retro py-2.5 rounded-xl bg-[#fffdf7] hover:bg-stone-100 text-stone-800 border border-stone-300 font-bold text-xs sm:text-sm cursor-pointer">
+            👀 全部 8 格
+          </button>
+          <button type="button" onclick="copyResultText()"
+            class="btn-retro py-2.5 rounded-xl bg-[#2e7d5b] hover:bg-[#24664a] text-white font-bold text-xs sm:text-sm cursor-pointer">
+            📋 複製結果
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Footer Share Prompt -->
+    <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-stone-600">
+      <span>想整俾朋友玩？自訂 8 個結果即可生成專屬網址！</span>
+      <button type="button" onclick="openEditor()" class="font-bold text-[#2d5a7b] hover:underline cursor-pointer">
+        製作我嘅專屬版本 →
+      </button>
+    </div>
+
+  </main>
+
+  <!-- =========================================
+       CUSTOMIZE & SHARE MODAL
+       ========================================= -->
+  <div id="editorModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-stone-900/55 backdrop-blur-[2px] p-0 sm:p-4">
+    <div class="bg-[#fffdf7] w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-300 flex flex-col overflow-hidden">
+
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between bg-[#f8f3e6]">
+        <div>
+          <h3 class="font-serif-hk font-black text-lg text-stone-900">自訂內容 &amp; 分享連結</h3>
+          <p class="text-xs text-stone-500">修改後會即時更新 3D 紙摺內頁文字同專屬網址</p>
+        </div>
+        <button type="button" onclick="closeEditor()" class="w-9 h-9 rounded-full bg-white border border-stone-300 text-stone-600 hover:bg-stone-100 flex items-center justify-center font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+
+        <!-- Presets -->
+        <div>
+          <label class="block text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">快速套用香港主題範本</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="applyPreset('classic')" class="px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-400 text-left text-xs font-bold text-stone-800 transition cursor-pointer">
+              🏮 傳統經典版
+            </button>
+            <button type="button" onclick="applyPreset('dinner')" class="px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-400 text-left text-xs font-bold text-stone-800 transition cursor-pointer">
+              🍜 今晚食咩好？
+            </button>
+            <button type="button" onclick="applyPreset('party')" class="px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-400 text-left text-xs font-bold text-stone-800 transition cursor-pointer">
+              🎉 Party 懲罰版
+            </button>
+            <button type="button" onclick="applyPreset('positive')" class="px-3 py-2 rounded-xl border border-stone-300 bg-white hover:bg-amber-50 hover:border-amber-400 text-left text-xs font-bold text-stone-800 transition cursor-pointer">
+              ✨ 每日正能量
+            </button>
+          </div>
+        </div>
+
+        <!-- Theme Title -->
+        <div>
+          <label for="inputTitle" class="block text-sm font-bold text-stone-800 mb-1.5">主題名稱</label>
+          <input id="inputTitle" type="text" maxlength="30" placeholder="例如：今晚食咩好？"
+            oninput="refreshShareUrlPreview()"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#2d5a7b] text-sm font-medium" />
+        </div>
+
+        <!-- 8 Result Inputs -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-sm font-bold text-stone-800">8 個隱藏結果句子</label>
+            <span class="text-[11px] text-stone-400">對應各方向單數 / 雙數格</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="editorResultInputs">
+            <!-- Generated by JS -->
+          </div>
+        </div>
+
+        <!-- Share URL -->
+        <div class="rounded-2xl bg-stone-100 border border-stone-200 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-stone-700">🔗 專屬分享連結 (URL 結構)</span>
+            <span class="text-[11px] text-emerald-700 font-medium">即時編碼</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="shareUrlInput" type="text" readonly
+              class="flex-1 px-3 py-2 rounded-xl bg-white border border-stone-300 text-xs text-stone-600 font-mono select-all focus:outline-none" />
+            <button type="button" onclick="copyShareLink()"
+              class="btn-retro px-4 py-2 rounded-xl bg-[#2e7d5b] hover:bg-[#24664a] text-white text-xs font-bold whitespace-nowrap cursor-pointer">
+              複製連結
+            </button>
+          </div>
+          <p class="text-[11px] text-stone-500 leading-relaxed">
+            朋友打開呢條連結，就會自動載入你自訂嘅主題同 8 個結果句子，唔使註冊亦唔會儲存喺伺服器。
+          </p>
+        </div>
+
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-stone-200 bg-[#f8f3e6] flex items-center justify-end gap-2.5">
+        <button type="button" onclick="closeEditor()" class="px-4 py-2.5 rounded-xl border border-stone-300 bg-white text-stone-700 text-sm font-bold hover:bg-stone-50 cursor-pointer">
+          取消
+        </button>
+        <button type="button" onclick="applyAndSaveEditor()" class="btn-retro px-5 py-2.5 rounded-xl bg-[#c83e37] hover:bg-[#b2342e] text-white text-sm font-bold cursor-pointer">
+          套用並更新 3D 紙摺
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================
+       PEEK ALL 8 RESULTS MODAL
+       ========================================= -->
+  <div id="peekModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/55 backdrop-blur-[2px] p-4">
+    <div class="bg-[#fffdf7] w-full max-w-md rounded-3xl shadow-2xl border border-stone-300 overflow-hidden">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between bg-[#f8f3e6]">
+        <h3 class="font-serif-hk font-black text-lg text-stone-900">👀 全部 8 個隱藏結果</h3>
+        <button type="button" onclick="closePeekModal()" class="w-8 h-8 rounded-full bg-white border border-stone-300 text-stone-600 hover:bg-stone-100 flex items-center justify-center font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+      <div id="peekList" class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[65vh] overflow-y-auto">
+        <!-- Populated by JS -->
+      </div>
+      <div class="px-5 py-3 border-t border-stone-200 bg-[#f8f3e6] text-right">
+        <button type="button" onclick="closePeekModal()" class="btn-retro px-5 py-2 rounded-xl bg-stone-800 text-white text-sm font-bold cursor-pointer">
+          知道喇
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 z-[60] toast-hidden transition-all duration-300 px-5 py-3 rounded-2xl bg-stone-900 text-amber-50 text-sm font-bold shadow-xl max-w-[90vw] text-center">
+    已複製分享連結！
+  </div>
+
+  <script>
+    /* =========================================================
+       1. CONSTANTS, PRESETS & SLOT MAPPING
+       ========================================================= */
+    const PRESETS = {
+      classic: {
+        title: '傳統經典版',
+        results: [
+          '聰明絕頂', '豬兜一名',
+          '靚仔 / 靚女', '大富大貴',
+          '懶豬一隻', '桃花運爆棚',
+          '乜都識', '食極唔肥'
+        ]
+      },
+      dinner: {
+        title: '今晚食咩好？',
+        results: [
+          '譚仔三哥', '茶餐廳常餐',
+          '壽司郎', '打邊爐',
+          '麥當勞', '掃街篤魚蛋',
+          '自己煮公仔麵', '泰國菜'
+        ]
+      },
+      party: {
+        title: 'Party 懲罰版',
+        results: [
+          '唱一首廣東歌副歌', '講一個童年瘀事',
+          '讚美左邊個人 10 秒', '飲一大啖嘢飲',
+          '擺一個搞笑 Pose 影相', '免死金牌！',
+          '學一種動物叫', '請全場食糖'
+        ]
+      },
+      positive: {
+        title: '每日正能量',
+        results: [
+          '今日會遇到好人好事', '放工有意外驚喜',
+          '財神爺向你招手', '飲杯凍檸茶獎勵自己',
+          '所有難題迎刃而解', '貴人就在身邊',
+          '今日特別上鏡', '準時收工無難度'
+        ]
+      }
+    };
+
+    const DIR_META = [
+      { name: '東', en: 'EAST',  color: '#c83e37', lightBg: '#fdecec', pos: [-1, -1] }, // Top-Left
+      { name: '南', en: 'SOUTH', color: '#d48c28', lightBg: '#fef5e4', pos: [ 1, -1] }, // Top-Right
+      { name: '西', en: 'WEST',  color: '#2d5a7b', lightBg: '#eaf2f8', pos: [-1,  1] }, // Bottom-Left
+      { name: '北', en: 'NORTH', color: '#2e7d5b', lightBg: '#e8f5ef', pos: [ 1,  1] }  // Bottom-Right
+    ];
+
+    // Slot 0..7 labels: Dir 0..3 x (Odd=0, Even=1)
+    const SLOT_LABELS = [
+      '東 · 單數格', '東 · 雙數格',
+      '南 · 單數格', '南 · 雙數格',
+      '西 · 單數格', '西 · 雙數格',
+      '北 · 單數格', '北 · 雙數格'
+    ];
+
+    /* =========================================================
+       2. GAME STATE
+       ========================================================= */
+    let gameState = {
+      title: PRESETS.classic.title,
+      results: [...PRESETS.classic.results],
+      selectedDir: 0,
+      steps: 5,
+      phase: 'setup', // 'setup' | 'folding' | 'result'
+      soundEnabled: true,
+      winningSlot: -1
+    };
+
+    /* =========================================================
+       3. WEB AUDIO API (Synthesized Paper Rustle & Chime)
+       ========================================================= */
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playPaperSound(type = 'fold') {
+      if (!gameState.soundEnabled) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === 'fold') {
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.11);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.32));
+          }
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1350 + Math.random() * 450, now);
+          filter.Q.value = 1.1;
+
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start(now);
+        } else if (type === 'click') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.05);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'reveal') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            const t = now + idx * 0.065;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.12, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(t);
+            osc.stop(t + 0.34);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      document.getElementById('soundIcon').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+      if (gameState.soundEnabled) playPaperSound('click');
+    }
+
+    /* =========================================================
+       4. DYNAMIC HK EXERCISE BOOK PAPER TEXTURES (Canvas)
+       ========================================================= */
+    function drawHKPaperBase(ctx, w, h, tint = '#fcf6e6') {
+      // Aged warm paper base
+      ctx.fillStyle = tint;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle paper grain
+      for (let i = 0; i < 600; i++) {
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(130,100,60,0.04)' : 'rgba(255,255,255,0.08)';
+        ctx.fillRect(x, y, 2, 2);
+      }
+
+      // HK Exercise book light blue grid lines
+      ctx.strokeStyle = 'rgba(75, 135, 190, 0.22)';
+      ctx.lineWidth = 1.5;
+      const step = 32;
+      for (let x = step; x < w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = step; y < h; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      // Diagonal crease shading
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, 'rgba(255,255,255,0.22)');
+      grad.addColorStop(0.49, 'rgba(255,255,255,0)');
+      grad.addColorStop(0.51, 'rgba(60,40,20,0.09)');
+      grad.addColorStop(1, 'rgba(60,40,20,0.02)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    function createOuterPocketTexture(dirIdx) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      const meta = DIR_META[dirIdx];
+
+      drawHKPaperBase(ctx, 512, 512, '#fcf5e5');
+
+      // Traditional colored corner stamp border
+      ctx.strokeStyle = meta.color;
+      ctx.lineWidth = 18;
+      ctx.strokeRect(24, 24, 464, 464);
+
+      // Subtle inner dashed border
+      ctx.setLineDash([12, 10]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(44, 36, 27, 0.25)';
+      ctx.strokeRect(48, 48, 416, 416);
+      ctx.setLineDash([]);
+
+      // Colored circle badge behind character
+      ctx.beginPath();
+      ctx.arc(256, 236, 130, 0, Math.PI * 2);
+      ctx.fillStyle = meta.color;
+      ctx.globalAlpha = 0.13;
+      ctx.fill();
+      ctx.globalAlpha = 1.0;
+
+      // Big Chinese character (東 南 西 北)
+      ctx.fillStyle = meta.color;
+      ctx.font = '900 220px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(meta.name, 256, 242);
+
+      // English label
+      ctx.fillStyle = 'rgba(44, 36, 27, 0.55)';
+      ctx.font = '700 30px "Noto Sans TC", sans-serif';
+      ctx.fillText(meta.en, 256, 405);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createInnerFlapTexture(slotIdx, isHighlighted = false) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      const dirIdx = Math.floor(slotIdx / 2);
+      const meta = DIR_META[dirIdx];
+      const text = gameState.results[slotIdx] || `結果 ${slotIdx + 1}`;
+
+      drawHKPaperBase(ctx, 512, 512, isHighlighted ? '#fff7d6' : '#fffdf5');
+
+      // Border
+      ctx.strokeStyle = isHighlighted ? '#c83e37' : meta.color;
+      ctx.lineWidth = isHighlighted ? 22 : 10;
+      ctx.strokeRect(18, 18, 476, 476);
+
+      if (isHighlighted) {
+        // Golden glow inner border
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 8;
+        ctx.strokeRect(36, 36, 440, 440);
+      }
+
+      // Header pill
+      ctx.fillStyle = isHighlighted ? '#c83e37' : meta.color;
+      ctx.beginPath();
+      ctx.roundRect(96, 56, 320, 56, 28);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 28px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(SLOT_LABELS[slotIdx], 256, 85);
+
+      // Wrap result text neatly
+      ctx.fillStyle = '#2c241b';
+      const fontSize = text.length > 8 ? 44 : 58;
+      ctx.font = `900 ${fontSize}px "Noto Serif TC", serif`;
+      wrapCanvasText(ctx, text, 256, 255, 390, fontSize * 1.32);
+
+      // Footer slot number
+      ctx.fillStyle = isHighlighted ? '#b45309' : 'rgba(44, 36, 27, 0.45)';
+      ctx.font = '700 26px "Noto Sans TC", sans-serif';
+      ctx.fillText(isHighlighted ? '★ 抽中呢一格！ ★' : `第 ${slotIdx + 1} 格`, 256, 436);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      const chars = Array.from(text);
+      const lines = [];
+      let current = '';
+      for (const ch of chars) {
+        const test = current + ch;
+        if (ctx.measureText(test).width > maxWidth && current.length > 0) {
+          lines.push(current);
+          current = ch;
+        } else {
+          current = test;
+        }
+      }
+      if (current) lines.push(current);
+
+      const totalHeight = lines.length * lineHeight;
+      let startY = y - totalHeight / 2 + lineHeight / 2;
+      lines.forEach((line) => {
+        ctx.fillText(line, x, startY);
+        startY += lineHeight;
+      });
+    }
+
+    /* =========================================================
+       5. THREE.JS 3D ORIGAMI SCENE & ANIMATION ENGINE
+       ========================================================= */
+    let scene, camera, renderer;
+    let origamiRoot;
+    let quadrants = [];     // 4 quadrant pivot groups (東, 南, 西, 北)
+    let innerFlaps = [];    // 8 inner result flap meshes + highlight rings
+    let selectionRing;      // Subtle indicator ring on selected outer direction
+
+    // Camera orbit / target state
+    const camState = {
+      theta: 0,           // Horizontal orbit angle
+      phi: 0.72,          // Vertical elevation angle
+      radius: 6.4,        // Distance from center
+      targetTheta: 0,
+      targetPhi: 0.72,
+      targetRadius: 6.4,
+      lookAt: new THREE.Vector3(0, 0.2, 0),
+      targetLookAt: new THREE.Vector3(0, 0.2, 0),
+      isDragging: false,
+      lastX: 0,
+      lastY: 0
+    };
+
+    // Origami folding animation state
+    const foldAnim = {
+      openH: 0,           // 0..1 Horizontal open (Odd)
+      openV: 0,           // 0..1 Vertical open (Even)
+      targetOpenH: 0,
+      targetOpenV: 0,
+      revealedSlot: -1,   // 0..7 when result is unfolded
+      revealProgress: 0   // 0..1
+    };
+
+    function initThreeScene() {
+      const container = document.getElementById('threeContainer');
+      const w = container.clientWidth || 400;
+      const h = container.clientHeight || 340;
+
+      scene = new THREE.Scene();
+
+      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+      updateCameraImmediate();
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(w, h);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // Warm nostalgic lighting
+      const ambient = new THREE.AmbientLight(0xfff5e4, 0.72);
+      scene.add(ambient);
+
+      const hemi = new THREE.HemisphereLight(0xfffaf0, 0xd8c2a3, 0.45);
+      scene.add(hemi);
+
+      const dirLight = new THREE.DirectionalLight(0xfff8eb, 0.9);
+      dirLight.position.set(4.5, 8.5, 5.5);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 1024;
+      dirLight.shadow.mapSize.height = 1024;
+      dirLight.shadow.camera.near = 1;
+      dirLight.shadow.camera.far = 22;
+      dirLight.shadow.camera.left = -5;
+      dirLight.shadow.camera.right = 5;
+      dirLight.shadow.camera.top = 5;
+      dirLight.shadow.camera.bottom = -5;
+      dirLight.shadow.bias = -0.001;
+      scene.add(dirLight);
+
+      // Soft shadow-receiving desk plane
+      const deskGeo = new THREE.PlaneGeometry(30, 30);
+      const deskMat = new THREE.ShadowMaterial({ opacity: 0.18 });
+      const desk = new THREE.Mesh(deskGeo, deskMat);
+      desk.rotation.x = -Math.PI / 2;
+      desk.position.y = -0.85;
+      desk.receiveShadow = true;
+      scene.add(desk);
+
+      // Build 3D Origami Fortune Teller
+      buildOrigamiModel();
+
+      // Pointer / Touch Drag Orbit
+      setupPointerControls(container);
+
+      // Resize listener
+      window.addEventListener('resize', onWindowResize);
+    }
+
+    function buildOrigamiModel() {
+      origamiRoot = new THREE.Group();
+      scene.add(origamiRoot);
+
+      // Base inner paper core (gives solid paper interior look)
+      const coreGeo = new THREE.BoxGeometry(1.5, 0.12, 1.5);
+      const coreMat = new THREE.MeshStandardMaterial({ color: 0xf7eed8, roughness: 0.88 });
+      const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+      coreMesh.position.y = -0.15;
+      coreMesh.castShadow = true;
+      coreMesh.receiveShadow = true;
+      origamiRoot.add(coreMesh);
+
+      // Build 4 pyramidal pockets (東, 南, 西, 北)
+      quadrants = [];
+      innerFlaps = new Array(8);
+
+      for (let d = 0; d < 4; d++) {
+        const meta = DIR_META[d];
+        const [sx, sz] = meta.pos; // (-1,-1), (1,-1), (-1,1), (1,1)
+
+        const qPivot = new THREE.Group();
+        origamiRoot.add(qPivot);
+
+        // 1. Pyramidal Outer Pocket (4-sided cone rotated 45 deg, flattened slightly for realistic paper hood)
+        const pocketGeo = new THREE.ConeGeometry(1.18, 1.15, 4);
+        pocketGeo.rotateY(Math.PI / 4);
+
+        const outerTex = createOuterPocketTexture(d);
+        const pocketMat = new THREE.MeshStandardMaterial({
+          map: outerTex,
+          roughness: 0.82,
+          metalness: 0.02,
+          side: THREE.DoubleSide
+        });
+
+        const pocketMesh = new THREE.Mesh(pocketGeo, pocketMat);
+        pocketMesh.position.set(sx * 0.82, 0.36, sz * 0.82);
+        pocketMesh.castShadow = true;
+        pocketMesh.receiveShadow = true;
+        qPivot.add(pocketMesh);
+
+        // Top paper cap / label plate tilted slightly outward for crisp readability
+        const capGeo = new THREE.PlaneGeometry(1.12, 1.12);
+        const capMat = new THREE.MeshStandardMaterial({
+          map: outerTex,
+          roughness: 0.8,
+          side: THREE.DoubleSide
+        });
+        const capMesh = new THREE.Mesh(capGeo, capMat);
+        capMesh.position.set(sx * 0.84, 0.96, sz * 0.84);
+        capMesh.rotation.x = -Math.PI / 2 + sz * 0.22;
+        capMesh.rotation.y = -sx * 0.12;
+        capMesh.castShadow = true;
+        qPivot.add(capMesh);
+
+        // 2. Two Inner Result Flaps per Quadrant (Odd = d*2, Even = d*2 + 1)
+        for (let p = 0; p < 2; p++) {
+          const slotIdx = d * 2 + p;
+          const flapPivot = new THREE.Group();
+
+          // Position inner flap tucked inside the pocket near center
+          const offsetX = sx * (p === 0 ? 0.55 : 0.35);
+          const offsetZ = sz * (p === 0 ? 0.35 : 0.55);
+          flapPivot.position.set(offsetX, 0.06, offsetZ);
+
+          const flapGeo = new THREE.PlaneGeometry(1.15, 1.15);
+          const flapTex = createInnerFlapTexture(slotIdx, false);
+          const flapMat = new THREE.MeshStandardMaterial({
+            map: flapTex,
+            roughness: 0.78,
+            side: THREE.DoubleSide
+          });
+
+          const flapMesh = new THREE.Mesh(flapGeo, flapMat);
+          flapMesh.rotation.x = -Math.PI / 2;
+          flapMesh.castShadow = true;
+          flapMesh.receiveShadow = true;
+          flapPivot.add(flapMesh);
+
+          // Glowing highlight border frame (hidden until this slot wins)
+          const glowGeo = new THREE.PlaneGeometry(1.26, 1.26);
+          const glowMat = new THREE.MeshBasicMaterial({
+            color: 0xf59e0b,
+            transparent: true,
+            opacity: 0,
+            side: THREE.DoubleSide
+          });
+          const glowMesh = new THREE.Mesh(glowGeo, glowMat);
+          glowMesh.rotation.x = -Math.PI / 2;
+          glowMesh.position.y = -0.01;
+          flapPivot.add(glowMesh);
+
+          // Initially tucked down inside
+          flapPivot.visible = false;
+          qPivot.add(flapPivot);
+
+          innerFlaps[slotIdx] = {
+            pivot: flapPivot,
+            mesh: flapMesh,
+            glow: glowMesh,
+            basePos: new THREE.Vector3(offsetX, 0.06, offsetZ),
+            dirIdx: d,
+            parity: p
+          };
+        }
+
+        quadrants.push({
+          pivot: qPivot,
+          pocket: pocketMesh,
+          cap: capMesh,
+          sx,
+          sz
+        });
+      }
+
+      // Selection indicator ring around the chosen direction
+      const ringGeo = new THREE.RingGeometry(0.68, 0.82, 32);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0xc83e37,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.85
+      });
+      selectionRing = new THREE.Mesh(ringGeo, ringMat);
+      selectionRing.rotation.x = -Math.PI / 2;
+      selectionRing.position.set(-0.84, 1.05, -0.84);
+      origamiRoot.add(selectionRing);
+    }
+
+    function refreshAllInnerTextures() {
+      for (let i = 0; i < 8; i++) {
+        const item = innerFlaps[i];
+        if (!item) continue;
+        const isWin = (i === gameState.winningSlot);
+        const newTex = createInnerFlapTexture(i, isWin);
+        if (item.mesh.material.map) item.mesh.material.map.dispose();
+        item.mesh.material.map = newTex;
+        item.mesh.material.needsUpdate = true;
+      }
+    }
+
+    function setupPointerControls(container) {
+      const onDown = (clientX, clientY) => {
+        camState.isDragging = true;
+        camState.lastX = clientX;
+        camState.lastY = clientY;
+      };
+      const onMove = (clientX, clientY) => {
+        if (!camState.isDragging) return;
+        const dx = clientX - camState.lastX;
+        const dy = clientY - camState.lastY;
+        camState.lastX = clientX;
+        camState.lastY = clientY;
+
+        camState.targetTheta -= dx * 0.008;
+        camState.targetPhi = Math.max(0.28, Math.min(1.38, camState.targetPhi - dy * 0.006));
+      };
+      const onUp = () => {
+        camState.isDragging = false;
+      };
+
+      container.addEventListener('mousedown', (e) => onDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onUp);
+
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      container.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onUp);
+    }
+
+    function resetCameraView() {
+      camState.targetTheta = 0;
+      camState.targetPhi = 0.72;
+      camState.targetRadius = 6.4;
+      camState.targetLookAt.set(0, 0.2, 0);
+    }
+
+    function updateCameraImmediate() {
+      const x = camState.lookAt.x + camState.radius * Math.sin(camState.theta) * Math.cos(camState.phi);
+      const y = camState.lookAt.y + camState.radius * Math.sin(camState.phi);
+      const z = camState.lookAt.z + camState.radius * Math.cos(camState.theta) * Math.cos(camState.phi);
+      camera.position.set(x, y, z);
+      camera.lookAt(camState.lookAt);
+    }
+
+    function onWindowResize() {
+      const container = document.getElementById('threeContainer');
+      if (!container || !renderer || !camera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const time = performance.now() * 0.001;
+
+      // Smooth camera damping
+      camState.theta += (camState.targetTheta - camState.theta) * 0.09;
+      camState.phi += (camState.targetPhi - camState.phi) * 0.09;
+      camState.radius += (camState.targetRadius - camState.radius) * 0.08;
+      camState.lookAt.lerp(camState.targetLookAt, 0.09);
+      updateCameraImmediate();
+
+      // Smooth fold interpolation
+      foldAnim.openH += (foldAnim.targetOpenH - foldAnim.openH) * 0.18;
+      foldAnim.openV += (foldAnim.targetOpenV - foldAnim.openV) * 0.18;
+
+      // Gentle idle breathing float when in setup
+      if (origamiRoot) {
+        if (gameState.phase === 'setup') {
+          origamiRoot.position.y = Math.sin(time * 2.1) * 0.04;
+          origamiRoot.rotation.y = Math.sin(time * 0.8) * 0.05;
+        } else {
+          origamiRoot.position.y += (0 - origamiRoot.position.y) * 0.1;
+          origamiRoot.rotation.y += (0 - origamiRoot.rotation.y) * 0.1;
+        }
+      }
+
+      // Apply 3D Folding Kinematics to the 4 Quadrants
+      const oH = foldAnim.openH;
+      const oV = foldAnim.openV;
+
+      quadrants.forEach((q, idx) => {
+        // Horizontal open: Left/Right spread apart in X, pinch slightly in Z, tilt outward
+        // Vertical open: Top/Bottom spread apart in Z, pinch slightly in X, tilt outward
+        const spreadX = q.sx * (oH * 0.42 - oV * 0.14);
+        const spreadZ = q.sz * (oV * 0.42 - oH * 0.14);
+        const liftY = (oH + oV) * 0.08;
+
+        q.pivot.position.set(spreadX, liftY, spreadZ);
+        q.pivot.rotation.z = -q.sx * oH * 0.34;
+        q.pivot.rotation.x = q.sz * oV * 0.34;
+      });
+
+      // Selection ring pulse in setup phase
+      if (selectionRing) {
+        selectionRing.visible = (gameState.phase === 'setup');
+        if (selectionRing.visible) {
+          const [sx, sz] = DIR_META[gameState.selectedDir].pos;
+          selectionRing.position.set(sx * 0.84, 1.06 + Math.sin(time * 4) * 0.03, sz * 0.84);
+          const s = 1 + Math.sin(time * 4) * 0.06;
+          selectionRing.scale.set(s, s, 1);
+        }
+      }
+
+      // Winning Result Flap Unfold & Glow Animation
+      if (foldAnim.revealedSlot >= 0) {
+        foldAnim.revealProgress = Math.min(1, foldAnim.revealProgress + 0.045);
+        const ease = 1 - Math.pow(1 - foldAnim.revealProgress, 3);
+
+        const winFlap = innerFlaps[foldAnim.revealedSlot];
+        if (winFlap) {
+          winFlap.pivot.visible = true;
+          // Lift and unfold the winning paper flap smoothly upward above the pocket
+          winFlap.pivot.position.set(
+            winFlap.basePos.x * (1 + ease * 0.35),
+            0.06 + ease * 1.42,
+            winFlap.basePos.z * (1 + ease * 0.35)
+          );
+          // Slight tilt toward camera & gentle celebratory float
+          winFlap.pivot.rotation.x = ease * 0.38;
+          winFlap.pivot.rotation.y = Math.sin(time * 2.2) * 0.06 * ease;
+          const scale = 0.65 + ease * 0.85;
+          winFlap.pivot.scale.set(scale, scale, scale);
+
+          // Golden pulse glow
+          winFlap.glow.material.opacity = (0.45 + Math.sin(time * 6) * 0.25) * ease;
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    /* =========================================================
+       6. GAMEPLAY FLOW (Setup -> Folding -> Direct Reveal)
+       ========================================================= */
+    function renderDirButtons() {
+      document.querySelectorAll('.dir-btn').forEach((btn) => {
+        const d = Number(btn.dataset.dir);
+        const meta = DIR_META[d];
+        const isSel = (d === gameState.selectedDir);
+        if (isSel) {
+          btn.style.backgroundColor = meta.color;
+          btn.style.color = '#ffffff';
+          btn.style.borderColor = '#2c241b';
+        } else {
+          btn.style.backgroundColor = '#fffdf7';
+          btn.style.color = meta.color;
+          btn.style.borderColor = 'rgba(44, 36, 27, 0.18)';
+        }
+      });
+    }
+
+    function selectDirection(dirIdx) {
+      if (gameState.phase !== 'setup') return;
+      playPaperSound('click');
+      gameState.selectedDir = dirIdx;
+      renderDirButtons();
+    }
+
+    function renderStepPills() {
+      const container = document.getElementById('stepPills');
+      container.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = i;
+        btn.className = `py-1.5 rounded-lg text-xs font-bold transition cursor-pointer border ${
+          gameState.steps === i
+            ? 'bg-[#c83e37] text-white border-[#c83e37] shadow-sm'
+            : 'bg-white text-stone-700 border-stone-300 hover:bg-amber-50'
+        }`;
+        btn.onclick = () => {
+          playPaperSound('click');
+          gameState.steps = i;
+          document.getElementById('stepCountDisplay').textContent = i;
+          renderStepPills();
+        };
+        container.appendChild(btn);
+      }
+    }
+
+    function adjustSteps(delta) {
+      const next = Math.min(10, Math.max(1, gameState.steps + delta));
+      if (next !== gameState.steps) {
+        playPaperSound('click');
+        gameState.steps = next;
+        document.getElementById('stepCountDisplay').textContent = next;
+        renderStepPills();
+      }
+    }
+
+    function randomizeChoice() {
+      if (gameState.phase !== 'setup') return;
+      playPaperSound('click');
+      gameState.selectedDir = Math.floor(Math.random() * 4);
+      gameState.steps = Math.floor(Math.random() * 10) + 1;
+      document.getElementById('stepCountDisplay').textContent = gameState.steps;
+      renderDirButtons();
+      renderStepPills();
+      showToast(`隨機揀咗「${DIR_META[gameState.selectedDir].name}」同埋 ${gameState.steps} 下！`);
+    }
+
+    function startFolding() {
+      if (gameState.phase !== 'setup') return;
+      gameState.phase = 'folding';
+      gameState.winningSlot = -1;
+      foldAnim.revealedSlot = -1;
+      foldAnim.revealProgress = 0;
+
+      // Reset camera to optimal viewing angle for folding
+      camState.targetTheta = 0;
+      camState.targetPhi = 0.78;
+      camState.targetRadius = 6.2;
+      camState.targetLookAt.set(0, 0.2, 0);
+
+      document.getElementById('setupControls').classList.add('hidden');
+      document.getElementById('foldingControls').classList.remove('hidden');
+      document.getElementById('statusBadge').textContent = `揀咗「${DIR_META[gameState.selectedDir].name}」`;
+      const counterBadge = document.getElementById('foldCounterBadge');
+      counterBadge.classList.remove('hidden');
+
+      let currentStep = 0;
+
+      function runFoldStep() {
+        currentStep++;
+        const isOdd = currentStep % 2 === 1;
+
+        counterBadge.textContent = `第 ${currentStep} / ${gameState.steps} 下`;
+        document.getElementById('foldingMainText').textContent = `摺緊第 ${currentStep} / ${gameState.steps} 下...`;
+        document.getElementById('foldingSubText').textContent = isOdd ? '左右張開（單數）' : '上下張開（雙數）';
+
+        playPaperSound('fold');
+
+        // Open horizontally on odd, vertically on even
+        foldAnim.targetOpenH = isOdd ? 1 : 0;
+        foldAnim.targetOpenV = isOdd ? 0 : 1;
+
+        if (currentStep < gameState.steps) {
+          // Brief snap-back before next fold for realistic tactile rhythm
+          setTimeout(() => {
+            foldAnim.targetOpenH = 0;
+            foldAnim.targetOpenV = 0;
+          }, 220);
+          setTimeout(runFoldStep, 390);
+        } else {
+          // Final fold done -> Directly reveal the winning slot!
+          setTimeout(() => {
+            revealWinningSlot();
+          }, 480);
+        }
+      }
+
+      runFoldStep();
+    }
+
+    function revealWinningSlot() {
+      gameState.phase = 'result';
+      const parityIdx = (gameState.steps % 2 === 1) ? 0 : 1; // 0 = 單數, 1 = 雙數
+      const winSlot = gameState.selectedDir * 2 + parityIdx;
+      gameState.winningSlot = winSlot;
+
+      // Refresh textures so winning flap has golden highlight
+      refreshAllInnerTextures();
+
+      // Trigger 3D flap unfold animation
+      foldAnim.revealedSlot = winSlot;
+      foldAnim.revealProgress = 0;
+
+      // Smoothly zoom camera toward the winning quadrant
+      const [sx, sz] = DIR_META[gameState.selectedDir].pos;
+      camState.targetTheta = sx * 0.28;
+      camState.targetPhi = 0.62;
+      camState.targetRadius = 4.65;
+      camState.targetLookAt.set(sx * 0.65, 1.15, sz * 0.55);
+
+      playPaperSound('reveal');
+
+      // Update UI to Result Card
+      document.getElementById('foldingControls').classList.add('hidden');
+      document.getElementById('foldCounterBadge').classList.add('hidden');
+      document.getElementById('statusBadge').textContent = `🎉 揭曉：${SLOT_LABELS[winSlot]}`;
+
+      document.getElementById('resultSlotLabel').textContent = SLOT_LABELS[winSlot];
+      document.getElementById('resultSentence').textContent = gameState.results[winSlot];
+      document.getElementById('resultMetaInfo').textContent =
+        `揀咗「${DIR_META[gameState.selectedDir].name}」 · 摺咗 ${gameState.steps} 下（第 ${winSlot + 1} 格）`;
+
+      document.getElementById('resultCard').classList.remove('hidden');
+    }
+
+    function resetGame() {
+      playPaperSound('click');
+      gameState.phase = 'setup';
+      gameState.winningSlot = -1;
+
+      foldAnim.targetOpenH = 0;
+      foldAnim.targetOpenV = 0;
+      foldAnim.revealedSlot = -1;
+      foldAnim.revealProgress = 0;
+
+      // Hide all inner flaps again
+      innerFlaps.forEach((f) => {
+        if (f) {
+          f.pivot.visible = false;
+          f.glow.material.opacity = 0;
+        }
+      });
+
+      resetCameraView();
+
+      document.getElementById('resultCard').classList.add('hidden');
+      document.getElementById('foldingControls').classList.add('hidden');
+      document.getElementById('foldCounterBadge').classList.add('hidden');
+      document.getElementById('setupControls').classList.remove('hidden');
+      document.getElementById('statusBadge').textContent = '揀方向同次數';
+    }
+
+    function copyResultText() {
+      if (gameState.winningSlot < 0) return;
+      const text = `【東南西北 3D】主題：${gameState.title}\n我揀咗「${DIR_META[gameState.selectedDir].name}」摺咗 ${gameState.steps} 下，抽中：${gameState.results[gameState.winningSlot]}！`;
+      copyTextFallback(text, '已複製結果文字！');
+    }
+
+    /* =========================================================
+       7. URL PARSING, CUSTOMIZATION & SHARING
+       ========================================================= */
+    function parseFromUrl() {
+      try {
+        let searchStr = window.location.search;
+        if (!searchStr && window.location.hash && window.location.hash.includes('?')) {
+          searchStr = window.location.hash.slice(window.location.hash.indexOf('?'));
+        }
+        if (!searchStr) return false;
+
+        const params = new URLSearchParams(searchStr);
+        let hasCustom = false;
+
+        const t = params.get('t');
+        if (t && t.trim()) {
+          gameState.title = t.trim().slice(0, 30);
+          hasCustom = true;
+        }
+
+        const customRes = [...gameState.results];
+        for (let i = 1; i <= 8; i++) {
+          const val = params.get('r' + i);
+          if (val !== null && val.trim() !== '') {
+            customRes[i - 1] = val.trim().slice(0, 60);
+            hasCustom = true;
+          }
+        }
+
+        if (hasCustom) {
+          gameState.results = customRes;
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function buildShareUrl(title, results) {
+      const params = new URLSearchParams();
+      if (title && title.trim()) params.set('t', title.trim());
+      results.forEach((s, i) => {
+        params.set('r' + (i + 1), (s || '').trim() || `結果 ${i + 1}`);
+      });
+      const base = window.location.href.split('?')[0].split('#')[0];
+      return `${base}?${params.toString()}`;
+    }
+
+    function updateBrowserUrl(url) {
+      try {
+        window.history.replaceState(null, '', url);
+      } catch (e) {
+        // Safe ignore in sandboxed iframe / blob contexts
+      }
+    }
+
+    function openEditor() {
+      playPaperSound('click');
+      const modal = document.getElementById('editorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      document.getElementById('inputTitle').value = gameState.title;
+
+      const container = document.getElementById('editorResultInputs');
+      container.innerHTML = '';
+      for (let i = 0; i < 8; i++) {
+        const div = document.createElement('div');
+        div.className = 'space-y-1';
+        div.innerHTML = `
+          <label class="text-[11px] font-bold text-stone-500 flex items-center gap-1">
+            <span class="w-4 h-4 rounded-full bg-amber-100 text-amber-900 inline-flex items-center justify-center text-[10px]">${i + 1}</span>
+            <span>${SLOT_LABELS[i]}</span>
+          </label>
+          <input type="text" id="resInput_${i}" maxlength="60" value="${escapeHtml(gameState.results[i])}"
+            placeholder="輸入結果句子"
+            oninput="refreshShareUrlPreview()"
+            class="w-full px-3 py-2 rounded-xl bg-white border border-stone-300 focus:outline-none focus:ring-2 focus:ring-[#2d5a7b] text-sm" />
+        `;
+        container.appendChild(div);
+      }
+
+      refreshShareUrlPreview();
+    }
+
+    function closeEditor() {
+      const modal = document.getElementById('editorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function applyPreset(key) {
+      const preset = PRESETS[key];
+      if (!preset) return;
+      playPaperSound('click');
+      document.getElementById('inputTitle').value = preset.title;
+      preset.results.forEach((text, i) => {
+        const el = document.getElementById(`resInput_${i}`);
+        if (el) el.value = text;
+      });
+      refreshShareUrlPreview();
+      showToast(`已套用「${preset.title}」範本`);
+    }
+
+    function getEditorValues() {
+      const title = document.getElementById('inputTitle').value.trim() || '自訂東南西北';
+      const results = [];
+      for (let i = 0; i < 8; i++) {
+        const el = document.getElementById(`resInput_${i}`);
+        results.push((el ? el.value.trim() : '') || `結果 ${i + 1}`);
+      }
+      return { title, results };
+    }
+
+    function refreshShareUrlPreview() {
+      const { title, results } = getEditorValues();
+      document.getElementById('shareUrlInput').value = buildShareUrl(title, results);
+    }
+
+    function applyAndSaveEditor() {
+      const { title, results } = getEditorValues();
+      gameState.title = title;
+      gameState.results = results;
+
+      const url = buildShareUrl(title, results);
+      updateBrowserUrl(url);
+      document.getElementById('activeTitleDisplay').textContent = gameState.title;
+
+      refreshAllInnerTextures();
+      closeEditor();
+      resetGame();
+      showToast('已更新 3D 紙摺內容同網址！');
+    }
+
+    function copyShareLink() {
+      const { title, results } = getEditorValues();
+      gameState.title = title;
+      gameState.results = results;
+      document.getElementById('activeTitleDisplay').textContent = gameState.title;
+      refreshAllInnerTextures();
+
+      const url = buildShareUrl(title, results);
+      const inputEl = document.getElementById('shareUrlInput');
+      inputEl.value = url;
+      updateBrowserUrl(url);
+
+      try {
+        inputEl.select();
+        inputEl.setSelectionRange(0, 99999);
+        if (document.execCommand('copy')) {
+          showToast('已複製分享連結！可以貼去 WhatsApp / Signal 俾朋友玩');
+          return;
+        }
+      } catch (e) {}
+
+      copyTextFallback(url, '已複製分享連結！可以貼去 WhatsApp / Signal 俾朋友玩');
+    }
+
+    function copyTextFallback(text, successMsg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast(successMsg);
+          return;
+        }
+      } catch (e) {}
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => showToast('請手動複製文字'));
+      } else {
+        showToast('請手動複製文字');
+      }
+    }
+
+    function openPeekModal() {
+      playPaperSound('click');
+      const list = document.getElementById('peekList');
+      list.innerHTML = '';
+      gameState.results.forEach((sentence, idx) => {
+        const isWin = idx === gameState.winningSlot;
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-xl border flex flex-col gap-1 ${
+          isWin ? 'bg-amber-100 border-[#c83e37] ring-2 ring-amber-300' : 'bg-amber-50/60 border-amber-200'
+        }`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold ${isWin ? 'text-[#c83e37]' : 'text-stone-500'}">${SLOT_LABELS[idx]}</span>
+            ${isWin ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-[#c83e37] text-white font-bold">抽中</span>' : ''}
+          </div>
+          <span class="text-sm font-bold text-stone-900 break-words">${escapeHtml(sentence)}</span>
+        `;
+        list.appendChild(card);
+      });
+
+      const modal = document.getElementById('peekModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePeekModal() {
+      const modal = document.getElementById('peekModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('toast-hidden');
+      toast.classList.add('toast-enter');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('toast-enter');
+        toast.classList.add('toast-hidden');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =========================================================
+       8. INITIALIZATION
+       ========================================================= */
+    window.onload = function () {
+      const isShared = parseFromUrl();
+      if (isShared) {
+        document.getElementById('sharedBanner').classList.remove('hidden');
+      }
+
+      document.getElementById('activeTitleDisplay').textContent = gameState.title;
+      document.getElementById('stepCountDisplay').textContent = gameState.steps;
+      renderDirButtons();
+      renderStepPills();
+
+      initThreeScene();
+      animate();
+    };
+  </script>
+</body>
+</html>
